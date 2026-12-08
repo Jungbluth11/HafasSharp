@@ -1,0 +1,78 @@
+[
+  {
+    "name": "bvg-radar",
+    "response": {
+      "err": "OK",
+      "svcResL": [{
+        "err": "OK",
+        "res": {
+          "common": {
+            "locL": [{"type": "S", "extId": "900100001", "name": "Alexanderplatz"}],
+            "remL": [
+              {"type": "A", "code": "text.occup.loc.max.12", "txtN": "Mittlere Auslastung"},
+              {"type": "A", "code": "wifi", "txtN": "WLAN"}
+            ]
+          },
+          "jnyL": [{
+            "jid": "test-trip",
+            "date": "20211028",
+            "stopL": [{"locX": 0, "aTimeS": "103500", "msgL": [{"type": "REM", "remX": 0}, {"type": "REM", "remX": 1}]}]
+          }]
+        }
+      }]
+    }
+  },
+  {
+    "name": "reconstruction",
+    "response": {
+      "err": "OK",
+      "svcResL": [{"err": "OK", "res": {"outConL": [{"date": "20230912", "secL": []}]}}]
+    }
+  },
+  {
+    "name": "station-board-invalid-date",
+    "response": {
+      "id": "request-1",
+      "err": "OK",
+      "svcResL": [{
+        "err": "H9360",
+        "errTxt": "HAFAS Kernel: Date outside of the timetable period.",
+        "errTxtOut": "Fehler bei der Datumseingabe"
+      }]
+    }
+  },
+  {
+    "name": "unmapped-service-error",
+    "response": {
+      "id": "request-2",
+      "err": "OK",
+      "errTxt": "Envelope message",
+      "svcResL": [{"err": "UNKNOWN_TEST_CODE", "errTxt": "Service detail", "errTxtOut": "Description"}]
+    }
+  },
+  {
+    "name": "malformed-envelope",
+    "response": {"id": "request-3", "err": "OK", "svcResL": []}
+  },
+  {
+    "name": "db-fare-details",
+    "response": {
+      "err": "OK",
+      "svcResL": [{
+        "err": "OK",
+        "res": {
+          "outConL": [{
+            "date": "20230912",
+            "secL": [],
+            "trfRes": {
+              "fareSetL": [{
+                "addData": "eyJzaHBDdHgiOiJmaXh0dXJlK3ZhbHVlIH4qIn0=",
+                "fareL": [{"name": "Sparpreis", "ticketL": [{"price": {"amount": 1999, "currency": "EUR", "hint": "Sparpreis"}}]}]
+              }]
+            }
+          }]
+        }
+      }]
+    }
+  }
+]

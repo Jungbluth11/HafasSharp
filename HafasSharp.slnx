@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HafasSharp/HafasSharp.csproj" />
+  <Project Path="HafasSharp.Tests/HafasSharp.Tests.csproj" />
+  <Project Path="HafasSharp/Tools/DebugCli/HafasSharp.DebugCli.csproj" />
+  <Project Path="HafasSharp/Tools/EndpointHciVersion/HafasSharp.EndpointHciVersion.csproj" />
+</Solution>

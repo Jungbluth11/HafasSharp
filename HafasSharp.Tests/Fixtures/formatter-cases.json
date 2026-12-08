@@ -1,0 +1,6 @@
+[
+  {"name": "defaults", "selection": {}, "expected": {"type": "PROD", "mode": "INC", "value": "7"}},
+  {"name": "keep-bus", "selection": {"bus": true}, "expected": {"type": "PROD", "mode": "INC", "value": "7"}},
+  {"name": "disable-bus", "selection": {"bus": false}, "expected": {"type": "PROD", "mode": "INC", "value": "3"}},
+  {"name": "enable-tram", "selection": {"tram": true}, "expected": {"type": "PROD", "mode": "INC", "value": "47"}}
+]

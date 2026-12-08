@@ -1,0 +1,2006 @@
+{
+  "bvg":
+  [
+    { "id": "suburban", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "subway", "bitmasks": [2], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    { "id": "bus", "bitmasks": [8], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    { "id": "ferry", "bitmasks": [16], "isDefault": true, "mode": "watercraft", "name": "Fähre", "shortName": "F" },
+    { "id": "express", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "IC/ICE", "shortName": "E" },
+    { "id": "regional", "bitmasks": [64], "isDefault": true, "mode": "train", "name": "RB/RE", "shortName": "R" }
+  ],
+  "cfl":
+  [
+    {
+      "id": "express-train",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "TGV, ICE, EuroCity",
+      "shortName": "TGV/ICE/EC"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8, 16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "local trains",
+      "shortName": "local"
+    }, { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "tram", "shortName": "tram" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "bus", "shortName": "bus" },
+    { "id": "gondola", "bitmasks": [512], "isDefault": true, "mode": "gondola", "name": "Fun", "shortName": "Fun" }
+  ],
+  "cmta":
+  [
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "MetroBus", "shortName": "B" },
+    { "id": "rapid", "bitmasks": [4096], "isDefault": true, "mode": "bus", "name": "MetroRapid", "shortName": "R" },
+    { "id": "rail", "bitmasks": [8], "isDefault": true, "mode": "train", "name": "MetroRail", "shortName": "M" }
+  ],
+  "db":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "regionalExpress",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "RegionalExpress & InterRegio",
+      "shortName": "RE/IR"
+    },
+    { "id": "regional", "bitmasks": [8], "isDefault": true, "mode": "train", "name": "Regio", "shortName": "RB" },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    { "id": "ferry", "bitmasks": [64], "isDefault": true, "mode": "watercraft", "name": "Ferry", "shortName": "F" },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    {
+      "id": "taxi",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Group Taxi",
+      "shortName": "Taxi"
+    }
+  ],
+  "insa":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "RegionalExpress & RegionalBahn",
+      "shortName": "RE/RB"
+    },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "tram", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    { "id": "bus", "bitmasks": [64, 128], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    {
+      "id": "tourismTrain",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Tourism Train",
+      "shortName": "TT"
+    }
+  ],
+  "invg":
+  [
+    { "id": "bus", "bitmasks": [1, 16], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "express-train",
+      "bitmasks": [2],
+      "isDefault": false,
+      "mode": "train",
+      "name": "High-speed train",
+      "shortName": "Train"
+    },
+    {
+      "id": "regional-train",
+      "bitmasks": [4],
+      "isDefault": false,
+      "mode": "train",
+      "name": "Regional train",
+      "shortName": "Train"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Nahverkehrszug",
+      "shortName": "Zug"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [32],
+      "isDefault": false,
+      "mode": "watercraft",
+      "name": "Ferry",
+      "shortName": "Ferry"
+    },
+    {
+      "id": "subway",
+      "bitmasks": [64],
+      "isDefault": false,
+      "mode": "train",
+      "name": "Subway",
+      "shortName": "Subway"
+    },
+    { "id": "tram", "bitmasks": [128], "isDefault": false, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    {
+      "id": "on-demand",
+      "bitmasks": [256],
+      "isDefault": false,
+      "mode": "bus",
+      "name": "On-demand traffic",
+      "shortName": "on demand"
+    }
+  ],
+  "irish-rail":
+  [
+    {
+      "id": "national-train",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity",
+      "shortName": "IC"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Commuter",
+      "shortName": "Commuter"
+    },
+    {
+      "id": "suburban",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Dublin Area Rapid Transit",
+      "shortName": "DART"
+    },
+    { "id": "luas", "bitmasks": [64], "isDefault": true, "mode": "train", "name": "LUAS Tram", "shortName": "LUAS" }
+  ],
+  "mobil-nrw":
+  [
+    {
+      "id": "regional-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "regional train",
+      "shortName": "regional train"
+    },
+    {
+      "id": "urban-train",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "urban train",
+      "shortName": "urban train"
+    },
+    {
+      "id": "subway",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "train",
+      "name": "subway",
+      "shortName": "subway"
+    }, { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "tram", "shortName": "tram" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "bus", "shortName": "bus" },
+    {
+      "id": "dial-a-ride",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "dial-a-ride",
+      "shortName": "dial-a-ride"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "long-distance train",
+      "shortName": "long-distance train"
+    },
+    {
+      "id": "express-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "ICE",
+      "shortName": "ICE"
+    }, { "id": "ec-ic", "bitmasks": [2], "isDefault": true, "mode": "train", "name": "EC/IC", "shortName": "EC/IC" }
+  ],
+  "mobiliteit-lu":
+  [
+    {
+      "id": "express-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "local train (TGV/ICE)",
+      "shortName": "TGV/ICE"
+    },
+    {
+      "id": "national-train",
+      "bitmasks": [2, 4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "national train (IC/RE/IRE)",
+      "shortName": "IC/RE/IRE"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "local train (RB/TER)",
+      "shortName": "RB/TER"
+    }, { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" }
+  ],
+  "nahsh":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "High-speed rail",
+      "shortName": "ICE/HSR"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "interregional",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Interregional",
+      "shortName": "IR"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regional & RegionalExpress",
+      "shortName": "RB/RE"
+    },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    { "id": "ferry", "bitmasks": [64], "isDefault": true, "mode": "watercraft", "name": "Ferry", "shortName": "F" },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    {
+      "id": "onCall",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "On-call transit",
+      "shortName": "on-call"
+    }
+  ],
+  "nvv":
+  [
+    {
+      "id": "express",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "EuroCity/InterCity",
+      "shortName": "EC/IC"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalzug",
+      "shortName": "RE/RB"
+    },
+    {
+      "id": "regiotram",
+      "bitmasks": [1024, 16, 8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "RegioTram",
+      "shortName": "RegioTram"
+    },
+    { "id": "tram", "bitmasks": [4, 32], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    { "id": "bus", "bitmasks": [128, 64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "on-call",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "AnrufSammelTaxi",
+      "shortName": "Sammeltaxi"
+    }
+  ],
+  "oebb":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress & RailJet",
+      "shortName": "ICE/RJ"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2, 4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "interregional",
+      "bitmasks": [8, 4096],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Durchgangszug & EuroNight",
+      "shortName": "D/EN"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regional & RegionalExpress",
+      "shortName": "R/REX"
+    },
+    { "id": "suburban", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    {
+      "id": "ferry",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Ferry",
+      "shortName": "F"
+    },
+    { "id": "subway", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [512], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    {
+      "id": "onCall",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": null,
+      "name": "on-call transit, lifts, etc",
+      "shortName": "on-call/lift"
+    }
+  ],
+  "pkp":
+  [
+    {
+      "id": "high-speed-train",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "ExpressInterCity & ExpressInterCity Premium & InterCityExpress",
+      "shortName": "EIC/EIP/ICE"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & Twoje Linie Kolejowe & EuroCity & EuroNight",
+      "shortName": "IC/TLK/EC/EN"
+    },
+    {
+      "id": "regional-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regional",
+      "shortName": "R"
+    }, { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" }
+  ],
+  "rejseplanen":
+  [
+    {
+      "id": "national-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity",
+      "shortName": "IC"
+    },
+    {
+      "id": "national-train-2",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "ICL",
+      "shortName": "ICL"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regional",
+      "shortName": "RE"
+    }, { "id": "o", "bitmasks": [8], "isDefault": true, "mode": "train", "name": "Ø", "shortName": "Ø" },
+    {
+      "id": "s-tog",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "S-Tog A/B/Bx/C/E/F/H",
+      "shortName": "S"
+    }
+  ],
+  "rmv":
+  [
+    {
+      "id": "express-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress/Fernzug",
+      "shortName": "ICE"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "EuroCity/InterCity/EuroNight/InterRegio",
+      "shortName": "EC/IC/EN/IR"
+    },
+    {
+      "id": "regiona-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "RegionalExpress/Regionalbahn",
+      "shortName": "RE/RB"
+    }, { "id": "s-bahn", "bitmasks": [8], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "u-bahn", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Tram"
+    }, { "id": "bus", "bitmasks": [64, 128], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "watercraft",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "ast",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anruf-Sammel-Taxi",
+      "shortName": "AST"
+    },
+    {
+      "id": "cable-car",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seilbahn",
+      "shortName": "Seilbahn"
+    }
+  ],
+  "rsag":
+  [
+    {
+      "id": "ice",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "ic-ec",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterRegio/high-speed train",
+      "shortName": "IR/other"
+    },
+    {
+      "id": "regional-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "regional train",
+      "shortName": "RE/RB"
+    }, { "id": "s-bahn", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    {
+      "id": "ferry",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "F"
+    },
+    { "id": "u-bahn", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    {
+      "id": "on-call",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Taxi/on-call vehicle",
+      "shortName": "AST"
+    }
+  ],
+  "saarfahrplan":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [8192],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Hochgeschwindigkeitszug",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [4096],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "interregional",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterRegio",
+      "shortName": "IR"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalzug",
+      "shortName": "RB ?"
+    },
+    {
+      "id": "suburban",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "train",
+      "name": "S-Bahn",
+      "shortName": "S-Bahn"
+    },
+    { "id": "subway", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "saarbahn",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Saarbahn",
+      "shortName": "S"
+    }, { "id": "bus", "bitmasks": [64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "watercraft",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "onCall",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": null,
+      "name": "Anruf-Sammel-Taxi",
+      "shortName": "AST"
+    },
+    {
+      "id": "school-bus",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Schulbus",
+      "shortName": "Schulbus"
+    }
+  ],
+  "sbahn-muenchen":
+  [
+    {
+      "id": "ice",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "ic-ec",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity/EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "ir-d",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Interregio/Schnellzug",
+      "shortName": "IRE"
+    },
+    {
+      "id": "region",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regio- und Nahverkehr",
+      "shortName": "RE/RB"
+    }, { "id": "sbahn", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    { "id": "ubahn", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Tram"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "Sammeltaxi"
+    }
+  ],
+  "sncb":
+  [
+    {
+      "id": "high-speed-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "high-speed train",
+      "shortName": "HST"
+    },
+    {
+      "id": "intercity-p",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity/Peak",
+      "shortName": "IC/P"
+    },
+    { "id": "s-train", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-train", "shortName": "S" },
+    {
+      "id": "local-train",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "train",
+      "name": "local train",
+      "shortName": "L"
+    }, { "id": "metro", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Metro", "shortName": "M" },
+    { "id": "bus", "bitmasks": [512], "isDefault": true, "mode": "bus", "name": "bus", "shortName": "bus" },
+    { "id": "tram", "bitmasks": [1024], "isDefault": true, "mode": "train", "name": "tram", "shortName": "tram" }
+  ],
+  "svv":
+  [
+    {
+      "id": "bahn-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "S/Zug"
+    }, { "id": "u-bahn", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "strassenbahn",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Strassenbahn",
+      "shortName": "Str"
+    },
+    { "id": "fernbus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Fernbus", "shortName": "Bus" },
+    {
+      "id": "regionalbus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Bus"
+    },
+    {
+      "id": "stadtbus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Bus"
+    },
+    {
+      "id": "seilbahn-zahnradbahn",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "schiff",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "F"
+    }
+  ],
+  "vbb":
+  [
+    { "id": "suburban", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "subway", "bitmasks": [2], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    { "id": "bus", "bitmasks": [8], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "B" },
+    { "id": "ferry", "bitmasks": [16], "isDefault": true, "mode": "watercraft", "name": "Fähre", "shortName": "F" },
+    { "id": "express", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "IC/ICE", "shortName": "E" },
+    { "id": "regional", "bitmasks": [64], "isDefault": true, "mode": "train", "name": "RB/RE", "shortName": "R" }
+  ],
+  "vbn":
+  [
+    {
+      "id": "express-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national-train",
+      "bitmasks": [2, 4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity, EuroCity, CityNightLine, InterRegio",
+      "shortName": "IC/EC/CNL/IR"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Nahverkehr",
+      "shortName": "Nahv."
+    },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "watercraft",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    {
+      "id": "dial-a-ride",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufverkehr",
+      "shortName": "AST"
+    }
+  ],
+  "vmt":
+  [
+    {
+      "id": "long-distance-train",
+      "bitmasks": [1, 2, 4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "long-distance train",
+      "shortName": "ICE/IC/EC"
+    },
+    {
+      "id": "regional-train",
+      "bitmasks": [8, 16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "regional train",
+      "shortName": "RE/RB"
+    }, { "id": "tram", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "tram", "shortName": "tram" },
+    { "id": "bus", "bitmasks": [256], "isDefault": true, "mode": "bus", "name": "bus", "shortName": "bus" }
+  ],
+  "vrn":
+  [
+    {
+      "id": "regional-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "regional train",
+      "shortName": "RE/RB"
+    },
+    {
+      "id": "urban-train",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "urban train",
+      "shortName": "S"
+    },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "subway", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "tram", "shortName": "Tram" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "dial-a-ride",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "dial-a-ride",
+      "shortName": "taxi"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [1, 2, 4],
+      "isDefault": false,
+      "mode": "train",
+      "name": "long-distance train",
+      "shortName": "ICE/IC/EC/EN"
+    }
+  ],
+  "vsn":
+  [
+    {
+      "id": "nationalExpress",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Fernzug",
+      "shortName": "IC/EC/CNL"
+    },
+    {
+      "id": "regionalExpress",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "RegionalExpress & InterRegio",
+      "shortName": "RE/IR"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Nahverhehr",
+      "shortName": "NV"
+    },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "ferry",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "F"
+    },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßen-/Stadtbahn",
+      "shortName": "T"
+    },
+    {
+      "id": "anrufSammelTaxi",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anruf-Sammel-Taxi",
+      "shortName": "AST"
+    }
+  ],
+  "zvv":
+  [
+    {
+      "id": "high-speed-train",
+      "bitmasks": [1, 2, 4, 8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "High Speed Train",
+      "shortName": "High Speed"
+    },
+    {
+      "id": "urban-train",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Urban Train",
+      "shortName": "Urban"
+    }, { "id": "tram", "bitmasks": [512], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    { "id": "bus", "bitmasks": [64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "boat",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Boat",
+      "shortName": "Boat"
+    },
+    {
+      "id": "cable-car",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Cable Car",
+      "shortName": "Cable Car"
+    },
+    {
+      "id": "night-train",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Night Train",
+      "shortName": "Night Train"
+    }
+  ],
+  "avv":
+  [
+    {
+      "id": "regional-train",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalzug",
+      "shortName": "Regionalzug"
+    },
+    {
+      "id": "long-distance-train",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Fernzug",
+      "shortName": "Fernzug"
+    },
+    {
+      "id": "express-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "ICE/Thalys",
+      "shortName": "ICE/Thalys"
+    },
+    {
+      "id": "fernbus",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "suburban-train",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "S-Bahn",
+      "shortName": "S"
+    }, { "id": "subway", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    }, { "id": "bus", "bitmasks": [128], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "added-bus",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Bus, Verstärkerfahrt",
+      "shortName": "Bus V"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Bedarfsverkehr",
+      "shortName": "Bedarfsverkehr"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Fähre",
+      "shortName": "Fähre"
+    }
+  ],
+  "bart":
+  [
+    { "id": "bart", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "BART", "shortName": "BART" },
+    {
+      "id": "regional-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "regional trains (Caltrain, Capitol Corridor, ACE)",
+      "shortName": "regional trains"
+    }, { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "ferry",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Ferry",
+      "shortName": "Ferry"
+    }, { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    {
+      "id": "cable-car",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "cable car",
+      "shortName": "cable car"
+    }
+  ],
+  "bls":
+  [
+    { "id": "ice", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "ICE", "shortName": "ICE" },
+    { "id": "ic-ec", "bitmasks": [2], "isDefault": true, "mode": "train", "name": "IC/EC", "shortName": "IC/EC" },
+    { "id": "ir", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "IR", "shortName": "IR" },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Nahverkehr",
+      "shortName": "Nahverkehr"
+    },
+    {
+      "id": "watercraft",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    }, { "id": "s-bahn", "bitmasks": [32], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "funicular",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seilbahn",
+      "shortName": "Seilbahn"
+    }, { "id": "tram", "bitmasks": [512], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" },
+    {
+      "id": "car-shuttle-train",
+      "bitmasks": [4096],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Autoverlad",
+      "shortName": "Autoverlad"
+    }
+  ],
+  "dart": [{ "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" }],
+  "db-busradar-nrw":
+  [
+    {
+      "id": "national-express",
+      "bitmasks": [1],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCityExpress",
+      "shortName": "ICE"
+    },
+    {
+      "id": "national",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "InterCity & EuroCity",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "regional-express",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalexpress",
+      "shortName": "RE"
+    },
+    {
+      "id": "regional",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalzug",
+      "shortName": "RB/RE"
+    },
+    { "id": "suburban", "bitmasks": [16], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    { "id": "ferry", "bitmasks": [64], "isDefault": true, "mode": "watercraft", "name": "Ferry", "shortName": "F" },
+    {
+      "id": "taxi",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "AnrufSammelTaxi",
+      "shortName": "AST"
+    }
+  ],
+  "ivb":
+  [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "kvb":
+  [
+    {
+      "id": "stadtbahn",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Stadtbahn",
+      "shortName": "Stadtbahn"
+    }, { "id": "bus", "bitmasks": [8], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "taxibus",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Taxibus",
+      "shortName": "Taxibus"
+    }, { "id": "s-bahn", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "S-Bahn", "shortName": "S" },
+    {
+      "id": "regionalverkehr",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regionalverkehr",
+      "shortName": "Regionalverkehr"
+    },
+    {
+      "id": "fernverkehr",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Fernverkehr",
+      "shortName": "Fernverkehr"
+    }
+  ],
+  "ooevv":
+  [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "salzburg":
+  [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "stv":
+  [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "tpg":
+  [
+    { "id": "tgv", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "TGV", "shortName": "TGV" },
+    {
+      "id": "intercites",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Intercités",
+      "shortName": "Intercités"
+    }, { "id": "ir", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "IR", "shortName": "IR" },
+    {
+      "id": "train-direct",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Train direct",
+      "shortName": "Train direct"
+    },
+    {
+      "id": "bateau",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Bateau",
+      "shortName": "Bateau"
+    },
+    {
+      "id": "regio-express",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Regio Express",
+      "shortName": "Regio Express"
+    }, { "id": "bus", "bitmasks": [64], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "transport-a-cables",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Transport à câbles",
+      "shortName": "Transport à câbles"
+    }, { "id": "tram", "bitmasks": [512], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "Tram" }
+  ],
+  "vkg":
+  [
+    {
+      "id": "trains",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S"
+    },
+    { "id": "subway", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "vor":
+  [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "vos":
+  [
+    { "id": "ice", "bitmasks": [1], "isDefault": true, "mode": "train", "name": "ICE", "shortName": "ICE" },
+    {
+      "id": "national-train",
+      "bitmasks": [2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "IC/EC",
+      "shortName": "IC/EC"
+    },
+    {
+      "id": "express-train",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "IR, sonstiger Schnellzug",
+      "shortName": "IR"
+    },
+    {
+      "id": "local-train",
+      "bitmasks": [8],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Nahverkehr",
+      "shortName": "Nahverkehr"
+    },
+    {
+      "id": "suburban-train",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "S-Bahn",
+      "shortName": "S"
+    }, { "id": "bus", "bitmasks": [32], "isDefault": true, "mode": "bus", "name": "Bus", "shortName": "Bus" },
+    {
+      "id": "ferry",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    { "id": "subway", "bitmasks": [128], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    { "id": "tram", "bitmasks": [256], "isDefault": true, "mode": "train", "name": "Tram", "shortName": "T" },
+    {
+      "id": "on-call",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufverkehr",
+      "shortName": "AST"
+    }
+  ],
+  "vvt":
+  [
+    {
+      "id": "trains",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S"
+    },
+    { "id": "subway", "bitmasks": [4], "isDefault": true, "mode": "train", "name": "U-Bahn", "shortName": "U" },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ],
+  "vvv": [
+    {
+      "id": "train-and-s-bahn",
+      "bitmasks": [1, 2],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Bahn & S-Bahn",
+      "shortName": "Bahn & S-Bahn"
+    },
+    {
+      "id": "u-bahn",
+      "bitmasks": [4],
+      "isDefault": true,
+      "mode": "train",
+      "name": "U-Bahn",
+      "shortName": "U-Bahn"
+    },
+    {
+      "id": "tram",
+      "bitmasks": [16],
+      "isDefault": true,
+      "mode": "train",
+      "name": "Straßenbahn",
+      "shortName": "Straßenbahn"
+    },
+    {
+      "id": "city-bus",
+      "bitmasks": [128],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Stadtbus",
+      "shortName": "Stadtbus"
+    },
+    {
+      "id": "regional-bus",
+      "bitmasks": [64],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Regionalbus",
+      "shortName": "Regionalbus"
+    },
+    {
+      "id": "long-distance-bus",
+      "bitmasks": [32],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "Fernbus",
+      "shortName": "Fernbus"
+    },
+    {
+      "id": "other-bus",
+      "bitmasks": [2048],
+      "isDefault": true,
+      "mode": "bus",
+      "name": "sonstige Busse",
+      "shortName": "sonstige Busse"
+    },
+    {
+      "id": "aerial-lift",
+      "bitmasks": [256],
+      "isDefault": true,
+      "mode": "gondola",
+      "name": "Seil-/Zahnradbahn",
+      "shortName": "Seil-/Zahnradbahn"
+    },
+    {
+      "id": "ferry",
+      "bitmasks": [512],
+      "isDefault": true,
+      "mode": "watercraft",
+      "name": "Schiff",
+      "shortName": "Schiff"
+    },
+    {
+      "id": "on-call",
+      "bitmasks": [1024],
+      "isDefault": true,
+      "mode": "taxi",
+      "name": "Anrufsammeltaxi",
+      "shortName": "AST"
+    }
+  ]
+}

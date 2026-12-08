@@ -1,0 +1,69 @@
+[
+  {
+    "name": "bvg-dhid",
+    "provider": "bvg",
+    "common": {"locL": [{"type": "S", "extId": "900100001", "name": "Alexanderplatz", "gidL": ["A×de:11000:900100001"]}]},
+    "table": "locations",
+    "expected": {"stationDHID": "de:11000:900100001"}
+  },
+  {
+    "name": "pkp-stop-name",
+    "provider": "pkp",
+    "common": {"locL": [{"type": "S", "extId": "5100065", "name": "-Warszawa Centralna-"}]},
+    "table": "locations",
+    "expected": {"name": "Warszawa Centralna"}
+  },
+  {
+    "name": "oebb-station-entrance",
+    "provider": "oebb",
+    "common": {"locL": [{"type": "S", "extId": "12000001", "name": "Eingang", "crd": {"x": 16376370, "y": 48185000}}]},
+    "table": "locations",
+    "expected": {"type": "location", "poi": true, "latitude": 48.185, "longitude": 16.37637}
+  },
+  {
+    "name": "sncb-suburban-line",
+    "provider": "sncb",
+    "common": {"prodL": [{"name": "S1 123", "prodCtx": {"num": "123"}}]},
+    "table": "lines",
+    "expected": {"name": "S1", "fahrtNr": "123"}
+  },
+  {
+    "name": "vbb-line-short-name",
+    "provider": "vbb",
+    "common": {"prodL": [{"name": "Tram M10"}]},
+    "table": "lines",
+    "expected": {"name": "M10"}
+  },
+  {
+    "name": "db-line-additional-name",
+    "provider": "db",
+    "common": {"prodL": [{"line": "Bus 100", "product": "bus", "nameS": "100", "addName": "Bus Berlin"}]},
+    "table": "lines",
+    "expected": {"name": "Bus Berlin", "additionalName": "100"}
+  },
+  {
+    "name": "db-opening-hours-and-facilities",
+    "provider": "db",
+    "common": {
+      "remL": [
+        {"type": "K", "txtN": "WC"}, {"type": "K", "txtN": "Ja"},
+        {"type": "K", "txtN": "Nein"}, {"type": "K", "txtN": "Montag"},
+        {"type": "K", "txtN": "08:00–18:00"}
+      ],
+      "locL": [{
+        "type": "S",
+        "extId": "8011160",
+        "name": "Berlin Hbf",
+        "gridL": [
+          {"title": "Ausstattung", "nCols": 2, "itemL": [{"rRefL":[0]}, {"rRefL":[1]}, {"rRefL":[0]}, {"rRefL":[2]}, {"rRefL":[0]}, {"rRefL":[1]}]},
+          {"title": "Öffnungszeiten Reisezentrum", "nCols": 2, "itemL": [{"rRefL":[3]}, {"rRefL":[4]}]}
+        ]
+      }]
+    },
+    "table": "locations",
+    "expected": {
+      "facilities": {"toilets": false},
+      "reisezentrumOpeningHours": {"Montag": "08:00–18:00", "raw": [["Montag", "08:00–18:00"]]}
+    }
+  }
+]

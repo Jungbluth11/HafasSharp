@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Title>HafasSharp</Title>
+    <Authors></Authors>
+    <Description>A client for the "mobile APIs" of HAFAS public transport management systems.</Description>
+    <RepositoryUrl>https://github.com/Jungbluth11/HafasSharp</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>api; db; hafas; hafas-client; public-transport; transit; transport; vbb</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tools\DebugCli\Cli.cs;Tools\EndpointHciVersion\Cli.cs;Tools\FixtureCompare\**\*.cs;Tools\**\obj\**\*.cs;Tools\**\bin\**\*.cs" />
+    <EmbeddedResource Include="P\product-catalog.json">
+      <LogicalName>HafasSharp.P.product-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P\Kvb\thawte-tls-rsa-ca-g1.crt.pem">
+      <LogicalName>HafasSharp.P.Kvb.thawte-tls-rsa-ca-g1.crt.pem</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P\Kvb\digicert-global-root-g2.crt.pem">
+      <LogicalName>HafasSharp.P.Kvb.digicert-global-root-g2.crt.pem</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+</Project>
