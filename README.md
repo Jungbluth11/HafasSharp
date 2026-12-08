@@ -1,6 +1,6 @@
 # HafasSharp
 
-**An asynchronous C# client for the mobile HAFAS APIs used by public transport providers.** HafasSharp is a .NET port of hafas-client-js, adapted to C# and common .NET conventions.
+**An asynchronous C# client for the mobile HAFAS APIs used by public transport providers.** HafasSharp is a .NET port of hafas-client, adapted to C# and common .NET conventions.
 
 ## Background
 
@@ -87,7 +87,7 @@ Run the C# tests from this directory:
 
     dotnet test ../HafasSharp.Tests/HafasSharp.Tests.csproj
 
-The tests use local JSON fixtures and a stub HTTP handler. Provider profiles, product catalog fingerprints, and HAFAS error codes use hafas-client-js 6.3.6 (commit 885ea5ec) as the reference.
+The tests use local JSON fixtures and a stub HTTP handler. Provider profiles, product catalog fingerprints, and HAFAS error codes use hafas-client 6.3.6 as the reference.
 
 ## Related projects
 
