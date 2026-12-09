@@ -1,47 +1,49 @@
 # HafasSharp
 
-**An asynchronous C# client for the mobile HAFAS APIs used by public transport providers.** HafasSharp is a .NET port of hafas-client, adapted to C# and common .NET conventions.
+**An asynchronous client for the "mobile APIs" of [HAFAS](https://de.wikipedia.org/wiki/HAFAS) public transport management systems**. HafasSharp is a .NET port of hafas-client, adapted to C# and common .NET conventions.
+
+**[documentation](HafasSharp/docs/readme.md)**
 
 ## Background
 
-HaCon provides HAFAS, a public transport management system used by transport authorities and operators. Most operators run their own HAFAS deployment. Although deployments use similar terminology and API calls, their versions, configuration, and enabled features can differ. HafasSharp uses built-in provider profiles to account for many of those differences.
+[A company called HaCon](https://hacon.de) sells [a public transport management system called HAFAS](https://de.wikipedia.org/wiki/HAFAS) to public transport authorities and providers, mostly in Europe. It provides routing and departure information to their customers.
 
-HafasSharp currently supports HAFAS mobile API (mgate) endpoints. It does not support HAFAS open API endpoints such as rest-proxy or OpenAPI services. A profile may expose only the methods supported by its provider.
+Most customers get their own, **separate HAFAS deployments**; They all use the same terminology and API calls, but have slightly different versions, configurations and sets of enabled features. Using [built-in endpoint-specific customisations](HafasSharp/P/readme.md), **`hafas-client` abstracts most of these differences away, and supports additional features in some cases**. Check the [list of supported networks/endpoints](HafasSharp/P/readme.md) for more info.
 
-Use a provider endpoint only when you are authorized to access it. Set a meaningful user agent so the endpoint operator can contact you about your application's traffic.
+*Note:* Currently, **`HafasSharp` only supports "mobile API" endpoints**, which are designed for and used by the respective official mobile app(s); These endpoints almost always have `mgate.exe` in the URL. This library *does not* support "open API" endpoints (often they have `rest-proxy` or `openapi` in the URL) yet, but [#134](https://github.com/public-transport/hafas-client/pull/134) contains work in progress.
+
+Strictly speaking, permission is necessary to use this library with a HAFAS "mobile" endpoint. It merely tries to remove the *technical* barrier of accessing the data, in order to kick-start an ecosystem or apps and services that will eventually rely on [*openly available* data](https://opendatahandbook.org/solutions/en/Public-Transport-Data/).
 
 ## Supported networks and endpoints
 
-HafasSharp includes profiles for many public transport networks. See the [provider catalog](P/readme.md) for supported networks, profile IDs, provider-specific notes, and C# examples. Use ProviderProfiles.Names to list profile IDs and ProviderProfiles.Create(name) to create a profile.
+HafasSharp includes profiles for many public transport networks. See the [provider catalog](HafasSharp/P/readme.md) for supported networks, profile IDs, provider-specific notes, and C# examples. Use ProviderProfiles.Names to list profile IDs and ProviderProfiles.Create(name) to create a profile.
 
 ## Installation
 
-The repository provides a .NET project. To use it from another project in a source checkout, add a project reference:
-
-    dotnet add reference ..\HafasSharp\HafasSharp.csproj
-
-You can also reference the built HafasSharp.dll directly. The library build writes HafasSharp.xml next to it; keep both files together so IDEs can display the XML API documentation.
+    dotnet add package HafasSharp
 
 ## Usage
 
 Choose the built-in profile for the endpoint you want to query. Pass a user agent that identifies your application or provides contact information:
 
-    using Hafas = global::HafasSharp.HafasClient;
-    using HafasSharp.P;
+```csharp
+using Hafas = HafasSharp.HafasClient;
+using HafasSharp.P;
 
-    using var client = new Hafas(
-        ProviderProfiles.Create("oebb"),
-        userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(
+    ProviderProfiles.Create("oebb"),
+    userAgent: "MyTransitApp contact@example.org");
 
-    var locations = await client.LocationsAsync("Berlin Hauptbahnhof");
-    var journeys = await client.JourneysAsync("8089020", "8000261", results: 1);
-    Console.WriteLine(journeys);
+var locations = await client.LocationsAsync("Berlin Hauptbahnhof");
+var journeys = await client.JourneysAsync("8089020", "8000261", results: 1);
+Console.WriteLine(journeys);
+```
 
 JourneysAsync returns a JsonNode containing a journeys array and realtimeDataUpdatedAt. Journey legs use public-transport fields such as trip IDs, lines, origins, destinations, departure and arrival times, platforms, and remarks. Other methods return parsed locations, station boards, trips, remarks, radar movements, and reachable stations.
 
-## API
+## Documentation
 
-See [API.md](docs/API.md) for endpoint signatures, options, result shapes, DB configuration, and error handling.
+The [documentation index](HafasSharp/docs/README.md) links to endpoint guides with C# examples, options, and result shapes. The [API overview](HafasSharp/docs/API.md) covers client setup, shared request options, and provider-specific behavior.
 
 Journey, board, nearby, remarks, radar, and reachable-area methods accept a products dictionary keyed by profile product IDs. Journey search also accepts walkingSpeed (slow, normal, or fast), accessibility, bike, viaStationId, startWithWalking, tickets, location objects, and an optional via location. Journeys from a trip accept a parsed stopover and destination object. Departures and arrivals can be filtered with lineId and directionId, and can include stopovers and remarks. DB profiles expose a firstClass load-factor option on both board methods.
 
@@ -55,37 +57,39 @@ Every endpoint accepts optional HafasRequestOptions. It can override the languag
 
 Pass HafasSharp.P.Db.JourneyOptions to JourneysAsync, JourneysFromTripAsync, or RefreshJourneyAsync for DB-specific routing and fare searches. It supports routing mode, bicycle transport, class, traveler age or age group, DB loyalty-card ID, and ticket details. DB journey responses parse fare prices and ticket offers when the endpoint includes them. GenerateUnreliableTicketUrls optionally adds best-effort DB offer-selection URLs derived from ticket metadata; those URLs may stop working when the DB website changes.
 
-    using HafasSharp.P.Db;
+```csharp
+using HafasSharp.P.Db;
 
-    var dbJourneys = await client.JourneysAsync("8011160", "8000105", dbOptions: new JourneyOptions
-    {
-        FirstClass = true,
-        Age = 35,
-        LoyaltyCardId = 3,
-        Tickets = true,
-        Bike = true,
-        RoutingMode = RoutingModes.Hybrid
-    });
+var dbJourneys = await client.JourneysAsync("8011160", "8000105", dbOptions: new JourneyOptions
+{
+    FirstClass = true,
+    Age = 35,
+    LoyaltyCardId = 3,
+    Tickets = true,
+    Bike = true,
+    RoutingMode = RoutingModes.Hybrid
+});
+```
 
 ## Command-line tools
 
 HafasSharp.DebugCli calls a provider endpoint and prints its JSON result. Pass the provider name, method name, positional arguments, and an optional JSON options object. HafasSharp.EndpointHciVersion queries ServerInfo and prints the endpoint's reported HCI version. HafasSharp.FixtureCompare parses local response fixtures without contacting a HAFAS endpoint.
 
-    dotnet run --project Tools/DebugCli -- db serverInfo '{"versionInfo":true}'
-    dotnet run --project Tools/EndpointHciVersion -- oebb --silent
+    dotnet run --project HafasSharp/Tools/DebugCli -- db serverInfo '{"versionInfo":true}'
+    dotnet run --project HafasSharp/Tools/EndpointHciVersion -- oebb --silent
 
 FixtureCompare accepts a provider name and raw response fixture path to parse remarks; an optional warning ID filters its output. Its db-netz-test profile reproduces the generic product definitions used by the DB Netz JS parser fixture. The bvg-arrivals mode sends a local fixture through the C# arrivals parser and BVG hooks.
 
-    dotnet build Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj
-    dotnet run --no-build --project Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- vsn path/to/vsn-remarks.json
-    dotnet run --no-build --project Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- db-netz-test path/to/db-netz-remarks.json HIM_FREETEXT_447862
-    dotnet run --no-build --project Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- bvg-arrivals path/to/bvg-arrivals.json
+    dotnet build HafasSharp/Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj
+    dotnet run --no-build --project HafasSharp/Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- vsn path/to/vsn-remarks.json
+    dotnet run --no-build --project HafasSharp/Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- db-netz-test path/to/db-netz-remarks.json HIM_FREETEXT_447862
+    dotnet run --no-build --project HafasSharp/Tools/FixtureCompare/HafasSharp.FixtureCompare.csproj -- bvg-arrivals path/to/bvg-arrivals.json
 
 ## Tests
 
 Run the C# tests from this directory:
 
-    dotnet test ../HafasSharp.Tests/HafasSharp.Tests.csproj
+    dotnet test HafasSharp.Tests/HafasSharp.Tests.csproj
 
 The tests use local JSON fixtures and a stub HTTP handler. Provider profiles, product catalog fingerprints, and HAFAS error codes use hafas-client 6.3.6 as the reference.
 
