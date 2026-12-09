@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="HafasSharp/HafasSharp.csproj" />
   <Folder Name="/Projektmappenelemente/">
+    <File Path=".github/workflows/main.yml" />
     <File Path="README.md" />
   </Folder>
   <Project Path="HafasSharp.Tests/HafasSharp.Tests.csproj" />
