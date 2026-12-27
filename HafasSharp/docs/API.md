@@ -12,7 +12,7 @@ using HafasSharp.P.Db;
 
 using var client = new Hafas(
     Db.CreateProfile(),
-    userAgent: "MyTransitApp contact@example.org");
+    userAgent: "MyTransitApp/1.0 (contact@example.org)");
 ```
 
 The constructor is `HafasClient(HafasProfile profile, string userAgent, HttpClient? httpClient = null)`. Pass an `HttpClient` when you need to supply a custom handler, proxy, or lifetime. The client disposes only an `HttpClient` it created itself.

@@ -8,7 +8,7 @@ The [*Société Nationale des Chemins de Fer Luxembourgeois (CFL)*](https://en.w
 using Hafas = global::HafasSharp.HafasClient;
 using HafasSharp.P.Cfl;
 
-using var client = new Hafas(Cfl.CreateProfile(), userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(Cfl.CreateProfile(), userAgent: "MyTransitApp/1.0 (contact@example.org)");
 var locations = await client.LocationsAsync("mersch", results: 3);
 ```
 

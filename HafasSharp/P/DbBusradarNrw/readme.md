@@ -14,7 +14,7 @@ This profile adapts `HafasSharp` to the HAFAS endpoint used by the application.
 using Hafas = global::HafasSharp.HafasClient;
 using HafasSharp.P.DbBusradarNrw;
 
-using var client = new Hafas(DbBusradarNrw.CreateProfile(), userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(DbBusradarNrw.CreateProfile(), userAgent: "MyTransitApp/1.0 (contact@example.org)");
 var locations = await client.LocationsAsync("Hagen Vorhalle");
 ```
 

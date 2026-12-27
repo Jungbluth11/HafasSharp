@@ -8,7 +8,7 @@
 using Hafas = global::HafasSharp.HafasClient;
 using HafasSharp.P.Vbb;
 
-using var client = new Hafas(Vbb.CreateProfile(), userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(Vbb.CreateProfile(), userAgent: "MyTransitApp/1.0 (contact@example.org)");
 var locations = await client.LocationsAsync("hansaplatz", results: 2);
 ```
 

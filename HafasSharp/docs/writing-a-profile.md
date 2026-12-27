@@ -21,7 +21,7 @@ var profile = new HafasProfile
 };
 
 using var customClient = new HafasClient(
-    profile, userAgent: "MyTransitApp contact@example.org");
+    profile, userAgent: "MyTransitApp/1.0 (contact@example.org)");
 ```
 
 The example shows the profile shape with a placeholder endpoint and product mask. Set `Client`, `Authentication`, and `ProtocolVersion` to the values required by the deployment. Set checksum or MIC/MAC options and the corresponding `Salt` when the endpoint requires signing.

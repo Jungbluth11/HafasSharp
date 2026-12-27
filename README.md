@@ -8,7 +8,7 @@
 
 [A company called HaCon](https://hacon.de) sells [a public transport management system called HAFAS](https://de.wikipedia.org/wiki/HAFAS) to public transport authorities and providers, mostly in Europe. It provides routing and departure information to their customers.
 
-Most customers get their own, **separate HAFAS deployments**; They all use the same terminology and API calls, but have slightly different versions, configurations and sets of enabled features. Using [built-in endpoint-specific customisations](HafasSharp/P/readme.md), **`hafas-client` abstracts most of these differences away, and supports additional features in some cases**. Check the [list of supported networks/endpoints](HafasSharp/P/readme.md) for more info.
+Most customers get their own, **separate HAFAS deployments**; They all use the same terminology and API calls, but have slightly different versions, configurations and sets of enabled features. Using [built-in endpoint-specific customisations](HafasSharp/P/readme.md), **`HafasSharp` abstracts most of these differences away, and supports additional features in some cases**. Check the [list of supported networks/endpoints](HafasSharp/P/readme.md) for more info.
 
 *Note:* Currently, **`HafasSharp` only supports "mobile API" endpoints**, which are designed for and used by the respective official mobile app(s); These endpoints almost always have `mgate.exe` in the URL. This library *does not* support "open API" endpoints (often they have `rest-proxy` or `openapi` in the URL) yet, but [#134](https://github.com/public-transport/hafas-client/pull/134) contains work in progress.
 
@@ -24,18 +24,34 @@ HafasSharp includes profiles for many public transport networks. See the [provid
 
 ## Usage
 
-Choose the built-in profile for the endpoint you want to query. Pass a user agent that identifies your application or provides contact information:
+This example uses the ÖBB profile to find a journey from Vienna to Salzburg. Replace the sample user agent with your application's name and contact details.
+
+Search for each station by name with `LocationsAsync`. Setting `addresses` and `poi` to `false` limits the matches to stops and stations. The example uses the first match for each name and prints it so you can check which stations were selected. If a name is ambiguous, let the user choose from the matches.
 
 ```csharp
-using Hafas = HafasSharp.HafasClient;
+using System;
+using System.Text.Json.Nodes;
+using HafasSharp;
 using HafasSharp.P;
 
-using var client = new Hafas(
+using HafasClient client = new(
     ProviderProfiles.Create("oebb"),
-    userAgent: "MyTransitApp contact@example.org");
+    userAgent: "MyTransitApp/1.0 (contact@example.org)");
 
-var locations = await client.LocationsAsync("Berlin Hauptbahnhof");
-var journeys = await client.JourneysAsync("8089020", "8000261", results: 1);
+JsonNode? origins = await client.LocationsAsync("Wien Hauptbahnhof", addresses: false, poi: false);
+JsonNode? destinations = await client.LocationsAsync("Salzburg Hauptbahnhof", addresses: false, poi: false);
+
+if (origins is not JsonArray { Count: > 0 } from || from[0]?["id"]?.GetValue<string>() is not string originId ||
+    destinations is not JsonArray { Count: > 0 } to || to[0]?["id"]?.GetValue<string>() is not string destinationId)
+{
+    Console.WriteLine("Could not resolve both station names to IDs.");
+
+    return;
+}
+
+Console.WriteLine($"From {from[0]?["name"]} ({originId}) to {to[0]?["name"]} ({destinationId})");
+
+JsonNode? journeys = await client.JourneysAsync(originId, destinationId, results: 1);
 Console.WriteLine(journeys);
 ```
 

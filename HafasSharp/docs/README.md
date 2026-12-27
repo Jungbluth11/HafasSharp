@@ -14,7 +14,7 @@ using HafasSharp.P;
 
 using var client = new HafasClient(
     ProviderProfiles.Create("db"),
-    userAgent: "MyTransitApp contact@example.org");
+    userAgent: "MyTransitApp/1.0 (contact@example.org)");
 
 CancellationToken cancellationToken = CancellationToken.None;
 ```

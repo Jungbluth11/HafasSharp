@@ -8,7 +8,7 @@ The [*Verkehrsverbund Bremen/Niedersachsen (VBN)*](https://de.wikipedia.org/wiki
 using Hafas = global::HafasSharp.HafasClient;
 using HafasSharp.P.Vbn;
 
-using var client = new Hafas(Vbn.CreateProfile(), userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(Vbn.CreateProfile(), userAgent: "MyTransitApp/1.0 (contact@example.org)");
 var locations = await client.LocationsAsync("oldenburg", results: 2);
 ```
 

@@ -17,7 +17,7 @@
 using Hafas = global::HafasSharp.HafasClient;
 using HafasSharp.P.Sncb;
 
-using var client = new Hafas(Sncb.CreateProfile(), userAgent: "MyTransitApp contact@example.org");
+using var client = new Hafas(Sncb.CreateProfile(), userAgent: "MyTransitApp/1.0 (contact@example.org)");
 var locations = await client.LocationsAsync("gent");
 ```
 
