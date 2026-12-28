@@ -41,7 +41,7 @@ public static class JourneyParsing
 
                 JsonObject ticket = new() {["name"] = $"{tariff} - {variant}", ["tariff"] = tariff, ["variant"] = variant};
 
-                if (fare["prc"] is JsonValue priceValue && priceValue.TryGetValue<int>(out int price) && price != 0 &&
+                if (fare["prc"] is JsonValue priceValue && priceValue.TryGetValue(out int price) && price != 0 &&
                     JsonTruthiness.IsTruthy(fare["cur"]))
                 {
                     ticket["amount"] = price / 100m;

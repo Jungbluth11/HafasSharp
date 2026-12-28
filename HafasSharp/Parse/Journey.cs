@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using HafasSharp.P.Db;
 
@@ -6,6 +7,19 @@ namespace HafasSharp.Parse;
 /// <summary>Parses a connection consisting of one or more legs.</summary>
 public static class Journey
 {
+    /// <summary>Returns the built-in Models.Journey model for this operation.</summary>
+    public static Models.Journey Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+        bool includeStopovers = false, bool includeDbFareDetails = false, bool firstClass = false, JsonArray? loadFactors = null,
+        bool includeRemarks = false, string? timetableStart = null, string? timetableEnd = null,
+        bool includeScheduledDays = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            ParseJson(raw, timeZone, locations, includeStopovers, includeDbFareDetails, firstClass, loadFactors, includeRemarks,
+                timetableStart, timetableEnd, includeScheduledDays);
+
+        return result.Deserialize<Models.Journey>(StructResult.Options);
+    }
+
     /// <summary>Parses a connection consisting of one or more legs.</summary>
     /// <param name="raw">The raw HAFAS connection.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
@@ -19,7 +33,7 @@ public static class Journey
     /// <param name="timetableEnd">The last date of the timetable period.</param>
     /// <param name="includeScheduledDays">Whether to decode scheduled service dates.</param>
     /// <returns>The parsed journey and its legs.</returns>
-    public static JsonObject Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+    public static JsonObject ParseJson(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
         bool includeStopovers = false, bool includeDbFareDetails = false, bool firstClass = false,
         JsonArray? loadFactors = null, bool includeRemarks = false,
         string? timetableStart = null, string? timetableEnd = null, bool includeScheduledDays = false)
@@ -41,7 +55,7 @@ public static class Journey
                     legDate = previousArrival.ToString()[..10].Replace("-", "", StringComparison.Ordinal);
                 }
 
-                legs.Add(JourneyLeg.Parse(section, legDate, zone, locations,
+                legs.Add(JourneyLeg.ParseJson(section, legDate, zone, locations,
                     includeStopovers, loadFactors, firstClass, includeRemarks));
             }
         }
@@ -56,7 +70,7 @@ public static class Journey
 
         if (includeRemarks && raw["remarkRefs"] is JsonArray remarkReferences)
         {
-            result["remarks"] = FindRemarks.Parsed(remarkReferences);
+            result["remarks"] = FindRemarks.ParsedJson(remarkReferences);
         }
 
         if (raw["freq"] is JsonObject frequency)

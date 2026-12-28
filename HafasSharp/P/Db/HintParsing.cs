@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 using HafasSharp.Parse;
 
 namespace HafasSharp.P.Db;
@@ -59,11 +61,19 @@ public static class HintParsing
             ["platform change"] = "changed platform"
         };
 
+    /// <summary>Returns the built-in <c>Remark</c> model for this operation.</summary>
+    public static Remark? Parse(JsonObject raw, JsonObject? parsed = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result = ParseJson(raw, parsed);
+
+        return result?.Deserialize<Remark>(StructResult.Options);
+    }
+
     /// <summary>Recognizes DB-specific hint codes and preserves the existing parse result for other codes.</summary>
     /// <param name="raw">The raw HAFAS record.</param>
     /// <param name="parsed">The result from the common hint parser, if available.</param>
     /// <returns>The parsed hint, if available.</returns>
-    public static JsonObject? Parse(JsonObject raw, JsonObject? parsed = null)
+    public static JsonObject? ParseJson(JsonObject raw, JsonObject? parsed = null)
     {
         ArgumentNullException.ThrowIfNull(raw);
         string? text = raw["txtN"]?.ToString();
@@ -79,7 +89,7 @@ public static class HintParsing
             return new() {["type"] = "hint", ["code"] = hint.Code, ["summary"] = hint.Summary, ["text"] = text};
         }
 
-        parsed ??= Hint.Parse(raw);
+        parsed ??= Hint.ParseJson(raw);
 
         if (parsed is null || string.IsNullOrWhiteSpace(text))
         {

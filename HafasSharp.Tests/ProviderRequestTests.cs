@@ -23,7 +23,7 @@ public class ProviderRequestTests
         var client = new HafasClient(profile, "HafasSharp fixture tests", http);
         var dbOptions = provider == "db" ? new JourneyOptions {Age = 24, LoyaltyCardId = 2, Tickets = true} : null;
 
-        await client.RefreshJourneyAsync("test-token", stopovers: true, dbOptions: dbOptions);
+        await client.RefreshJourneyJsonAsync("test-token", stopovers: true, dbOptions: dbOptions);
 
         var body = JsonNode.Parse(handler.Body!)!;
         var request = body["svcReqL"]![0]!;
@@ -77,9 +77,9 @@ public class ProviderRequestTests
         using var http = new HttpClient(handler);
         var client = new HafasClient(ProviderProfiles.Create("pkp"), "HafasSharp fixture tests", http);
 
-        Assert.ThrowsAsync<NotSupportedException>(() => client.RefreshJourneyAsync("test-token"));
+        Assert.ThrowsAsync<NotSupportedException>(() => client.RefreshJourneyJsonAsync("test-token"));
         Assert.That(handler.RequestUri, Is.Null);
-        await client.ServerInfoAsync();
+        await client.ServerInfoJsonAsync();
         Assert.That(handler.UserAgent, Does.StartWith("Dalvik/2.1.0 ("));
     }
 
@@ -90,7 +90,7 @@ public class ProviderRequestTests
         using var http = new HttpClient(handler);
         var client = new HafasClient(ProviderProfiles.Create("bvg"), "HafasSharp fixture tests", http);
 
-        var radar = await client.RadarAsync(52.6, 13.3, 52.4, 13.5, remarks: true);
+        var radar = await client.RadarJsonAsync(52.6, 13.3, 52.4, 13.5, remarks: true);
 
         var stopover = radar!["movements"]![0]!["nextStopovers"]![0]!;
         Assert.That(stopover["occupancy"]!.GetValue<string>(), Is.EqualTo("medium"));
@@ -108,7 +108,7 @@ public class ProviderRequestTests
 
         var dbOptions = new JourneyOptions {Tickets = true, GenerateUnreliableTicketUrls = true};
         var requestOptions = new HafasRequestOptions {Language = language};
-        var journey = (await client.RefreshJourneyAsync("test-token", dbOptions: dbOptions,
+        var journey = (await client.RefreshJourneyJsonAsync("test-token", dbOptions: dbOptions,
             requestOptions: requestOptions))!["journey"]!;
 
         Assert.That(journey["tickets"]![0]!["priceObj"]!["amount"]!.GetValue<int>(), Is.EqualTo(1999));
@@ -132,7 +132,7 @@ public class ProviderRequestTests
         using var http = new HttpClient(handler);
         var client = new HafasClient(ProviderProfiles.Create("bvg"), "HafasSharp fixture tests", http);
 
-        var error = (HafasException) Assert.ThrowsAsync(type, () => client.ArrivalsAsync("900100001"))!;
+        var error = (HafasException) Assert.ThrowsAsync(type, () => client.ArrivalsJsonAsync("900100001"))!;
         Assert.That(error.HafasCode, Is.EqualTo(code));
         Assert.That(error.Message, Is.EqualTo(message));
         Assert.That(error.HafasResponseId, Is.EqualTo(responseId));

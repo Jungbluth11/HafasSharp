@@ -5,16 +5,22 @@ public static class LoyaltyCards
 {
     /// <summary>Identifies a BahnCard.</summary>
     public const string Bahncard = "BAHNCARD";
+
     /// <summary>Identifies a Swiss Generalabonnement.</summary>
     public const string GeneralAbo = "GENERALABONNEMENT";
+
     /// <summary>Identifies a Swiss Half Fare Travelcard.</summary>
     public const string HalbtaxAbo = "HALBTAXABO";
+
     /// <summary>Indicates travel without a loyalty card.</summary>
     public const string None = "NONE";
+
     /// <summary>Identifies a Schleswig-Holstein Card.</summary>
     public const string SchleswigHolsteinCard = "SHCARD";
+
     /// <summary>Identifies a Voordeelurenabonnement.</summary>
     public const string VoordeelurenAbo = "VOORDEELURENABO";
+
     /// <summary>Identifies an ÖBB Vorteilscard.</summary>
     public const string VorteilsCard = "VORTEILSCARD";
 

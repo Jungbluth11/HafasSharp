@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace HafasSharp.Parse;
@@ -5,6 +6,15 @@ namespace HafasSharp.Parse;
 /// <summary>Parses arrival and departure information for an intermediate stop.</summary>
 public static class Stopover
 {
+    /// <summary>Returns the built-in Models.Stopover model for this operation.</summary>
+    public static Models.Stopover Parse(JsonObject raw, string date, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+        bool includeRemarks = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(raw, date, timeZone, locations, includeRemarks);
+
+        return result.Deserialize<Models.Stopover>(StructResult.Options);
+    }
+
     /// <summary>Parses arrival and departure information for an intermediate stop.</summary>
     /// <param name="raw">The raw HAFAS stopover.</param>
     /// <param name="date">The service date in <c>yyyyMMdd</c> format.</param>
@@ -12,7 +22,7 @@ public static class Stopover
     /// <param name="locations">The optional shared location table used to resolve location references.</param>
     /// <param name="includeRemarks">Whether to include parsed remarks.</param>
     /// <returns>The parsed intermediate stop and its timetable data.</returns>
-    public static JsonObject Parse(JsonObject raw, string date, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+    public static JsonObject ParseJson(JsonObject raw, string date, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
         bool includeRemarks = false)
     {
         TimeZoneInfo zone = timeZone ?? TimeZoneInfo.Utc;
@@ -86,7 +96,7 @@ public static class Stopover
 
         if (includeRemarks && raw["remarkRefs"] is JsonArray remarkReferences)
         {
-            result["remarks"] = FindRemarks.Parsed(remarkReferences);
+            result["remarks"] = FindRemarks.ParsedJson(remarkReferences);
         }
 
         return result;
@@ -129,7 +139,7 @@ public static class Stopover
         if (int.TryParse(stop["locX"]?.ToString(), out int index) && locations is not null && index >= 0 &&
             index < locations.Count && locations[index] is JsonObject raw)
         {
-            return raw["type"]?.ToString() is "station" or "stop" or "location" ? raw.DeepClone() : Location.Parse(raw);
+            return raw["type"]?.ToString() is "station" or "stop" or "location" ? raw.DeepClone() : Location.ParseJson(raw);
         }
 
         return null;

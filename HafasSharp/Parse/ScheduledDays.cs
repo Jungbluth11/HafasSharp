@@ -9,8 +9,8 @@ public static class ScheduledDays
     /// <param name="bitmapHex">The hexadecimal service bitmap.</param>
     /// <param name="firstDate">The date corresponding to the first bit.</param>
     /// <param name="lastDate">The end date supplied with the timetable metadata. It must be present to decode the bitmap.</param>
-    /// <returns>Service availability keyed by <c>yyyy-MM-dd</c> date, or <see langword="null"/> if any input is missing.</returns>
-    public static IReadOnlyDictionary<string, bool>? Parse(string? bitmapHex, string? firstDate, string? lastDate)
+    /// <returns>Service availability keyed by <c>yyyy-MM-dd</c> date, or <see langword="null" /> if any input is missing.</returns>
+    public static Dictionary<string, bool>? Parse(string? bitmapHex, string? firstDate, string? lastDate)
     {
         if (string.IsNullOrEmpty(bitmapHex) || string.IsNullOrEmpty(firstDate) || string.IsNullOrEmpty(lastDate))
         {

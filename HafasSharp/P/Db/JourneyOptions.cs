@@ -6,20 +6,27 @@ namespace HafasSharp.P.Db;
 /// <summary>DB-specific options applied to journey search and reconstruction requests.</summary>
 public sealed record JourneyOptions
 {
-    /// <summary>Gets the traveler's age in years. Supply either this property or <see cref="AgeGroup"/>.</summary>
+    /// <summary>Gets the traveler's age in years. Supply either this property or <see cref="AgeGroup" />.</summary>
     public int? Age { get; init; }
+
     /// <summary>Gets the DB traveler category. Defaults to adult when both age options are omitted.</summary>
     public string? AgeGroup { get; init; }
+
     /// <summary>Gets whether to require bicycle carriage.</summary>
     public bool Bike { get; init; }
+
     /// <summary>Gets whether to request first-class fare data.</summary>
     public bool FirstClass { get; init; }
+
     /// <summary>Gets whether to generate offer selection URLs from provider fare data.</summary>
     public bool GenerateUnreliableTicketUrls { get; init; }
+
     /// <summary>Gets the encoded DB loyalty card ID, if applicable.</summary>
     public int? LoyaltyCardId { get; init; }
-    /// <summary>Gets the DB routing mode. Defaults to <see cref="RoutingModes.Realtime"/>.</summary>
+
+    /// <summary>Gets the DB routing mode. Defaults to <see cref="RoutingModes.Realtime" />.</summary>
     public string RoutingMode { get; init; } = RoutingModes.Realtime;
+
     /// <summary>Gets whether to request fare and ticket data.</summary>
     public bool Tickets { get; init; }
 }

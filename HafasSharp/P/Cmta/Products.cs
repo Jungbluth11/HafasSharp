@@ -4,5 +4,5 @@ namespace HafasSharp.P.Cmta;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>cmta</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("cmta").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("cmta").Products;
 }

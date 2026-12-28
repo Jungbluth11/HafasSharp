@@ -4,5 +4,5 @@ namespace HafasSharp.P.Vbb;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>vbb</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("vbb").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("vbb").Products;
 }

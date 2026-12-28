@@ -1,25 +1,36 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using HafasSharp.Lib;
+using HafasSharp.Models;
 
 namespace HafasSharp.Parse;
 
 /// <summary>Parses a service warning, including any available references.</summary>
 public static class Warning
 {
+    /// <summary>Returns the built-in Models.Remark model for this operation.</summary>
+    public static Remark Parse(JsonObject raw, HafasProfile profile, JsonObject? response = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(raw, profile, response);
+
+        return result.Deserialize<Remark>(StructResult.Options);
+    }
+
     /// <summary>Parses a service warning, including any available references.</summary>
     /// <param name="raw">The raw HAFAS warning.</param>
     /// <param name="profile">The provider profile.</param>
     /// <param name="response">The full service response, when available.</param>
     /// <returns>The parsed service warning.</returns>
-    public static JsonObject Parse(JsonObject raw, HafasProfile profile, JsonObject? response = null)
+    public static JsonObject ParseJson(JsonObject raw, HafasProfile profile, JsonObject? response = null)
     {
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(profile);
 
         JsonNode? icon = raw["icon"] is JsonObject parsedIcon
             ? parsedIcon.DeepClone()
-            : Icon.Parse(raw["icon"] as JsonObject);
+            : Icon.ParseJson(raw["icon"] as JsonObject);
 
         JsonObject result = new()
         {
@@ -108,7 +119,7 @@ public static class Warning
             foreach (JsonNode? reference in affectedRefs)
             {
                 if (TryIndex(reference, products.Count, out int index) && products[index] is JsonObject product &&
-                    Line.Parse(product, profile) is { } line)
+                    Line.ParseJson(product, profile) is { } line)
                 {
                     affectedLines.Add(line);
                 }

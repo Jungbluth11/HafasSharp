@@ -1,5 +1,7 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using HafasSharp.Lib;
+using HafasSharp.Models;
 using HafasSharp.P.Db;
 using HafasSharp.P.Nahsh;
 using HafasSharp.P.Vbb;
@@ -9,28 +11,37 @@ namespace HafasSharp.Parse;
 /// <summary>Resolves indexed references using the response's shared tables.</summary>
 public static class Common
 {
+    /// <summary>Returns the built-in Models.CommonData model for this operation.</summary>
+    public static CommonData Parse(JsonObject response, HafasProfile profile, bool includePolylines = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(response, profile, includePolylines);
+
+        return result.Deserialize<CommonData>(StructResult.Options);
+    }
+
     /// <summary>Reads the shared tables and resolves indexed references in the response in place.</summary>
     /// <param name="response">The service payload containing the shared <c>common</c> tables.</param>
     /// <param name="profile">The provider profile.</param>
     /// <param name="includePolylines">Whether to decode route geometry.</param>
     /// <returns>An object containing the parsed shared tables.</returns>
-    public static JsonObject Parse(JsonObject response, HafasProfile profile, bool includePolylines = false)
+    public static JsonObject ParseJson(JsonObject response, HafasProfile profile, bool includePolylines = false)
     {
         ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(profile);
         JsonObject source = response["common"] as JsonObject ?? new JsonObject();
         JsonObject result = new();
-        JsonArray operators = ParseList(source["opL"], raw => Operator.Parse(raw));
+        JsonArray operators = ParseList(source["opL"], raw => Operator.ParseJson(raw));
         ResolveIndex(response, "oprX", operators, "operator");
-        JsonArray icons = ParseList(source["icoL"], raw => Icon.Parse(raw));
+        JsonArray icons = ParseList(source["icoL"], raw => Icon.ParseJson(raw));
         ResolveIndex(response, "icoX", icons, "icon");
-        JsonArray lines = ParseList(source["prodL"], raw => Line.Parse(raw, profile));
+        JsonArray lines = ParseList(source["prodL"], raw => Line.ParseJson(raw, profile));
         ResolveIndex(response, "prodX", lines, "line");
         ResolveIndexArray(response, "pRefL", lines, "lines");
 
         JsonArray hints = ParseList(source["remL"], raw => profile.IsDbProfile
-            ? HintParsing.Parse(raw)
-            : Hint.Parse(raw));
+            ? HintParsing.ParseJson(raw)
+            : Hint.ParseJson(raw));
 
         ResolveIndex(response, "remX", hints, "hint");
         ResolveIndexArray(response, "rRefL", hints, "hints");
@@ -42,7 +53,7 @@ public static class Common
         ResolveIndex(response, "tLocX", locations, "toLocation");
         ResolveLocationLists(response, "fLocX", locations, "fromLocations");
         ResolveLocationLists(response, "tLocX", locations, "toLocations");
-        JsonArray warnings = ParseList(source["himL"], raw => Warning.Parse(raw, profile, response));
+        JsonArray warnings = ParseList(source["himL"], raw => Warning.ParseJson(raw, profile, response));
         ResolveIndex(response, "himX", warnings, "warning");
         ResolveRemarkReferences(response, hints, warnings);
         JsonArray polylines = includePolylines ? ParsePolylines(source["polyL"]) : new();
@@ -125,7 +136,7 @@ public static class Common
 
     private static JsonObject ParseLocation(JsonObject raw, HafasProfile profile)
     {
-        JsonObject parsed = Location.Parse(raw, profile);
+        JsonObject parsed = Location.ParseJson(raw, profile);
         LocationHints.AddTo(parsed, raw);
 
         if (profile.IsDbProfile)
@@ -148,7 +159,7 @@ public static class Common
             P.Pkp.Parsing.FixLocation(parsed);
         }
 
-        return profile.ProviderName == "oebb" ? P.Oebb.Parsing.FixWeirdPoi(parsed) : parsed;
+        return profile.ProviderName == "oebb" ? P.Oebb.Parsing.FixWeirdPoiJson(parsed) : parsed;
     }
 
     private static JsonArray ParsePolylines(JsonNode? value)
@@ -162,7 +173,7 @@ public static class Common
 
         foreach (JsonObject raw in array.OfType<JsonObject>())
         {
-            result.Add(Polyline.Parse(raw)?.DeepClone());
+            result.Add(Polyline.ParseJson(raw)?.DeepClone());
         }
 
         return result;

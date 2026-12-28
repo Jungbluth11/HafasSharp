@@ -253,11 +253,11 @@ public static class ProviderProfiles
         };
 
 
-    /// <summary>Gets the profile identifiers accepted by <see cref="Create"/>.</summary>
-    public static IReadOnlyCollection<string> Names => Providers.Keys.ToArray();
+    /// <summary>Gets the profile identifiers accepted by <see cref="Create" />.</summary>
+    public static string[] Names => Providers.Keys.ToArray();
 
     /// <summary>Creates a new profile for a built-in HAFAS provider.</summary>
-    /// <param name="providerName">The case-insensitive provider identifier from <see cref="Names"/>.</param>
+    /// <param name="providerName">The case-insensitive provider identifier from <see cref="Names" />.</param>
     /// <returns>A profile initialized with the provider's defaults.</returns>
     /// <exception cref="ArgumentException">The provider identifier is blank or unknown.</exception>
     public static HafasProfile Create(string providerName)
@@ -371,10 +371,10 @@ public static class ProviderProfiles
         return client;
     }
 
-    private static IReadOnlyList<HafasProduct> GetProducts(string providerName)
+    private static HafasProduct[] GetProducts(string providerName)
     {
         return ProductCatalog.Value.TryGetValue(providerName, out List<HafasProduct>? products)
-            ? products
+            ? products.ToArray()
             : Array.Empty<HafasProduct>();
     }
 

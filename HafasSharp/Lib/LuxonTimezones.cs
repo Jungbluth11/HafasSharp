@@ -9,7 +9,7 @@ public static class LuxonTimezones
 
     /// <summary>Resolves and caches the system time zone for a profile.</summary>
     /// <param name="profile">The provider profile.</param>
-    /// <returns>The time zone identified by <see cref="HafasProfile.TimeZoneId"/>.</returns>
+    /// <returns>The time zone identified by <see cref="HafasProfile.TimeZoneId" />.</returns>
     public static TimeZoneInfo For(HafasProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);

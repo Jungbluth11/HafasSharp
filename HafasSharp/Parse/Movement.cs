@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace HafasSharp.Parse;
@@ -5,6 +6,16 @@ namespace HafasSharp.Parse;
 /// <summary>Parses vehicle movement data returned by a radar query.</summary>
 public static class Movement
 {
+    /// <summary>Returns the built-in Models.Movement model for this operation.</summary>
+    public static Models.Movement Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+        bool polylines = false, bool includeRemarks = false, bool includeLinesOfStops = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(raw, timeZone, locations, polylines, includeRemarks, includeLinesOfStops);
+
+        return result.Deserialize<Models.Movement>(StructResult.Options);
+    }
+
     /// <summary>Parses vehicle movement data returned by a radar query.</summary>
     /// <param name="raw">The raw HAFAS vehicle movement.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
@@ -13,7 +24,7 @@ public static class Movement
     /// <param name="includeRemarks">Whether to include parsed remarks.</param>
     /// <param name="includeLinesOfStops">Whether to include lines serving parsed stops.</param>
     /// <returns>The parsed vehicle movement.</returns>
-    public static JsonObject Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+    public static JsonObject ParseJson(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
         bool polylines = false, bool includeRemarks = false, bool includeLinesOfStops = false)
     {
         ArgumentNullException.ThrowIfNull(raw);
@@ -39,7 +50,7 @@ public static class Movement
                 if (stopData["location"] is null && int.TryParse(stopData["locX"]?.ToString(), out int index) &&
                     locations is not null && index >= 0 && index < locations.Count && locations[index] is JsonObject rawStop)
                 {
-                    JsonObject parsedLocation = Location.Parse(rawStop);
+                    JsonObject parsedLocation = Location.ParseJson(rawStop);
 
                     if (includeLinesOfStops && rawStop["lines"] is JsonArray lines)
                     {
@@ -51,7 +62,7 @@ public static class Movement
 
                 if (stopData["location"] is JsonObject)
                 {
-                    nextStops.Add(Stopover.Parse(stopData, date.ToString(), timeZone, locations, includeRemarks));
+                    nextStops.Add(Stopover.ParseJson(stopData, date.ToString(), timeZone, locations, includeRemarks));
                 }
             }
 
@@ -79,7 +90,7 @@ public static class Movement
 
             if (polylines && animation["poly"] is JsonObject poly && poly["crdEncYX"] is JsonNode encoded)
             {
-                result["polyline"] = Polyline.Parse(encoded.ToString());
+                result["polyline"] = Polyline.ParseJson(encoded.ToString());
             }
             else if (polylines && animation["polyline"] is JsonNode polyline)
             {

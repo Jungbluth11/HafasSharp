@@ -1,16 +1,26 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Parse;
 
 /// <summary>Parses an mgate location into the library's location shape.</summary>
 public static class Location
 {
+    /// <summary>Returns the built-in Models.Stop model for this operation.</summary>
+    public static Stop Parse(JsonObject raw, HafasProfile? profile = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(raw, profile);
+
+        return result.Deserialize<Stop>(StructResult.Options);
+    }
+
     /// <summary>Parses an mgate location into the library's location shape.</summary>
     /// <param name="raw">The raw HAFAS location.</param>
     /// <param name="profile">The provider profile.</param>
     /// <returns>The parsed station, stop, address, or point of interest.</returns>
-    public static JsonObject Parse(JsonObject raw, HafasProfile? profile = null)
+    public static JsonObject ParseJson(JsonObject raw, HafasProfile? profile = null)
     {
         ArgumentNullException.ThrowIfNull(raw);
         Dictionary<string, string> identifier = ParseIdentifier(raw["lid"]?.GetValue<string>());
@@ -133,7 +143,7 @@ public static class Location
             return null;
         }
 
-        if (node is JsonValue value && value.TryGetValue<double>(out double number))
+        if (node is JsonValue value && value.TryGetValue(out double number))
         {
             return number;
         }

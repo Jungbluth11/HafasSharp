@@ -5,14 +5,19 @@ public class HafasException : Exception
 {
     /// <summary>Gets the HAFAS error code, if supplied.</summary>
     public string? HafasCode { get; }
+
     /// <summary>Gets the detailed service error text, if supplied.</summary>
     public string? HafasDescription { get; private set; }
+
     /// <summary>Gets the service's original error message, if supplied.</summary>
     public string? HafasMessage { get; private set; }
+
     /// <summary>Gets the response identifier, if supplied.</summary>
     public string? HafasResponseId { get; private set; }
+
     /// <summary>Gets whether the error is classified as a server failure.</summary>
     public bool IsCausedByServer { get; }
+
     /// <summary>Gets whether the error is marked as potentially recoverable by a retry.</summary>
     public bool ShouldRetry { get; }
 
@@ -44,7 +49,7 @@ public class HafasException : Exception
     /// <param name="responseId">The provider response identifier, if supplied.</param>
     /// <param name="hafasMessage">The original service error message, if supplied.</param>
     /// <param name="hafasDescription">The detailed service error text, if supplied.</param>
-    /// <returns>The mapped exception, or a base <see cref="HafasException"/> for an unrecognized code.</returns>
+    /// <returns>The mapped exception, or a base <see cref="HafasException" /> for an unrecognized code.</returns>
     public static HafasException FromCode(string code, string? serviceMessage = null, string? responseId = null,
         string? hafasMessage = null, string? hafasDescription = null)
     {

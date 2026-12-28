@@ -5,12 +5,16 @@ public static class Agegroup
 {
     /// <summary>DB code for adult travelers.</summary>
     public const string Adult = "E";
+
     /// <summary>DB code for travelers under six.</summary>
     public const string Baby = "B";
+
     /// <summary>DB code for children.</summary>
     public const string Child = "K";
+
     /// <summary>DB code for senior travelers.</summary>
     public const string Senior = "S";
+
     /// <summary>DB code for young adult travelers.</summary>
     public const string Young = "Y";
 

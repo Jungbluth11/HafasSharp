@@ -4,5 +4,5 @@ namespace HafasSharp.P.Rejseplanen;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>rejseplanen</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("rejseplanen").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("rejseplanen").Products;
 }

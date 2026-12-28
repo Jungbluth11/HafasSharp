@@ -27,7 +27,7 @@ public static class Parsing
             parsedLocation["lines"] = filteredLines;
         }
 
-        if (parsedLocation["id"] is JsonValue idNode && idNode.TryGetValue<string>(out string? id) && id.Length > 0)
+        if (parsedLocation["id"] is JsonValue idNode && idNode.TryGetValue(out string? id) && id.Length > 0)
         {
             parsedLocation["id"] = id.TrimStart('0');
         }

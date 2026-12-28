@@ -1,10 +1,24 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Parse;
 
 /// <summary>Parses a departure from a station board.</summary>
 public static class Departure
 {
+    /// <summary>Returns the built-in Models.BoardEntry model for this operation.</summary>
+    public static BoardEntry Parse(JsonObject raw, TimeZoneInfo? timeZone = null, bool includeRemarks = true,
+        bool includeStopovers = false, JsonArray? locations = null, bool includeSubStops = true, bool includeEntrances = true,
+        bool includeLinesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            ParseJson(raw, timeZone, includeRemarks, includeStopovers, locations, includeSubStops, includeEntrances,
+                includeLinesOfStops);
+
+        return result.Deserialize<BoardEntry>(StructResult.Options);
+    }
+
     /// <summary>Parses a departure from a station board.</summary>
     /// <param name="raw">The raw HAFAS station board departure.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
@@ -15,7 +29,7 @@ public static class Departure
     /// <param name="includeEntrances">Whether to include entrances.</param>
     /// <param name="includeLinesOfStops">Whether to include lines serving parsed stops.</param>
     /// <returns>The parsed departure entry.</returns>
-    public static JsonObject Parse(JsonObject raw, TimeZoneInfo? timeZone = null, bool includeRemarks = true,
+    public static JsonObject ParseJson(JsonObject raw, TimeZoneInfo? timeZone = null, bool includeRemarks = true,
         bool includeStopovers = false, JsonArray? locations = null, bool includeSubStops = true,
         bool includeEntrances = true, bool includeLinesOfStops = false)
     {

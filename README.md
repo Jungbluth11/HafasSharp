@@ -38,8 +38,8 @@ using HafasClient client = new(
     ProviderProfiles.Create("oebb"),
     userAgent: "MyTransitApp/1.0 (contact@example.org)");
 
-JsonNode? origins = await client.LocationsAsync("Wien Hauptbahnhof", addresses: false, poi: false);
-JsonNode? destinations = await client.LocationsAsync("Salzburg Hauptbahnhof", addresses: false, poi: false);
+JsonNode? origins = await client.LocationsJsonAsync("Wien Hauptbahnhof", addresses: false, poi: false);
+JsonNode? destinations = await client.LocationsJsonAsync("Salzburg Hauptbahnhof", addresses: false, poi: false);
 
 if (origins is not JsonArray { Count: > 0 } from || from[0]?["id"]?.GetValue<string>() is not string originId ||
     destinations is not JsonArray { Count: > 0 } to || to[0]?["id"]?.GetValue<string>() is not string destinationId)
@@ -51,11 +51,11 @@ if (origins is not JsonArray { Count: > 0 } from || from[0]?["id"]?.GetValue<str
 
 Console.WriteLine($"From {from[0]?["name"]} ({originId}) to {to[0]?["name"]} ({destinationId})");
 
-JsonNode? journeys = await client.JourneysAsync(originId, destinationId, results: 1);
+JsonNode? journeys = await client.JourneysJsonAsync(originId, destinationId, results: 1);
 Console.WriteLine(journeys);
 ```
 
-JourneysAsync returns a JsonNode containing a journeys array and realtimeDataUpdatedAt. Journey legs use public-transport fields such as trip IDs, lines, origins, destinations, departure and arrival times, platforms, and remarks. Other methods return parsed locations, station boards, trips, remarks, radar movements, and reachable stations.
+JourneysJsonAsync returns a JsonNode containing a journeys array and realtimeDataUpdatedAt. Journey legs use public-transport fields such as trip IDs, lines, origins, destinations, departure and arrival times, platforms, and remarks. Other methods return parsed locations, station boards, trips, remarks, radar movements, and reachable stations.
 
 ## Documentation
 
@@ -112,3 +112,43 @@ The tests use local JSON fixtures and a stub HTTP handler. Provider profiles, pr
 ## Related projects
 
 - [hafas-client](https://github.com/public-transport/hafas-client) — the JavaScript client this port follows.
+
+### Typed responses
+
+Methods return the built-in struct by default. The optional final parameter `format` defaults to `ResultFormat.Struct`. Use the JSON method (for example, `StopJsonAsync` or `Station.FormatJson`) for raw JSON.
+
+```csharp
+using HafasSharp;
+
+
+var stop = await client.StopAsync(stationId);
+var board = await client.DeparturesAsync(stationId, format: ResultFormat.Struct);
+var routes = await client.JourneysAsync(fromId, toId);
+var matches = await client.LocationsAsync("Berlin");
+```
+
+LocationsAsync and NearbyAsync return `Stop[]?`. The other parsed endpoints use
+ArrivalsResult, DeparturesResult, JourneysResult (including JourneysFromTripAsync), LinesResult,
+RadarResult, ReachableResult, JourneyResult (RefreshJourneyAsync), RemarksResult, ServerInfo,
+Stop, TripResult or TripsResult (TripsByNameAsync). SendAsync returns a ServiceResponse with the raw service response in Payload. Missing fields are nullable.
+
+### Provider-specific properties
+
+`Stop` implements `IStationDetails` for station identifiers, DB facilities, opening hours and grids.
+`Journey` implements `IJourneyFares` for prices and tickets. BVG legs, trips and stopovers implement
+`IOccupancy`. Properties are nullable when the provider omits them.
+
+```csharp
+var stop = await client.StopAsync(stationId);
+var stationDhid = stop?.StationDhid;
+var toiletsAvailable = stop?.Facilities?.Toilets?.Available;
+var mondayHours = stop?.ReisezentrumOpeningHours?.Montag;
+
+var routes = await client.JourneysAsync(fromId, toId);
+var journey = routes?.Journeys?.FirstOrDefault();
+var amount = journey?.Price?.Amount;
+var occupancy = journey?.Legs?.FirstOrDefault().Occupancy;
+```
+
+DB facility values expose a boolean through `Available` or free text through `Description`.
+Unmapped fields remain available on the owning model through `IProviderData.ProviderFields`.

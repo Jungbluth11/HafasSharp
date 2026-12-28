@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace HafasSharp.Parse;
@@ -9,7 +10,7 @@ public static class Polyline
     /// <summary>Decodes a Google encoded polyline.</summary>
     /// <param name="encoded">The encoded coordinates.</param>
     /// <returns>The points in their original order, as latitude and longitude pairs in decimal degrees.</returns>
-    public static IReadOnlyList<(double Latitude, double Longitude)> Decode(string encoded)
+    public static (double Latitude, double Longitude)[] Decode(string encoded)
     {
         ArgumentNullException.ThrowIfNull(encoded);
         List<(double Latitude, double Longitude)> points = new();
@@ -24,13 +25,29 @@ public static class Polyline
             points.Add((latitude / 100_000d, longitude / 100_000d));
         }
 
-        return points;
+        return points.ToArray();
+    }
+
+    /// <summary>Returns the built-in <c>Models.Polyline</c> model for this operation.</summary>
+    public static Models.Polyline? Parse(string? encoded, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result = ParseJson(encoded);
+
+        return result?.Deserialize<Models.Polyline>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>Models.Polyline</c> model for this operation.</summary>
+    public static Models.Polyline? Parse(JsonObject raw, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result = ParseJson(raw);
+
+        return result?.Deserialize<Models.Polyline>(StructResult.Options);
     }
 
     /// <summary>Parses a polyline into a GeoJSON collection of point features.</summary>
     /// <param name="encoded">The encoded coordinates, if present.</param>
-    /// <returns>The GeoJSON <c>FeatureCollection</c>, or <see langword="null"/> when no points are available.</returns>
-    public static JsonObject? Parse(string? encoded)
+    /// <returns>The GeoJSON <c>FeatureCollection</c>, or <see langword="null" /> when no points are available.</returns>
+    public static JsonObject? ParseJson(string? encoded)
     {
         if (string.IsNullOrEmpty(encoded))
         {
@@ -61,11 +78,11 @@ public static class Polyline
 
     /// <summary>Parses a polyline into a GeoJSON collection of point features.</summary>
     /// <param name="raw">The raw mgate polyline object with optional resolved location references.</param>
-    /// <returns>The GeoJSON <c>FeatureCollection</c>, or <see langword="null"/> when no points are available.</returns>
-    public static JsonObject? Parse(JsonObject raw)
+    /// <returns>The GeoJSON <c>FeatureCollection</c>, or <see langword="null" /> when no points are available.</returns>
+    public static JsonObject? ParseJson(JsonObject raw)
     {
         ArgumentNullException.ThrowIfNull(raw);
-        JsonObject? featureCollection = Parse(raw["crdEncYX"]?.ToString());
+        JsonObject? featureCollection = ParseJson(raw["crdEncYX"]?.ToString());
 
         if (featureCollection?["features"] is not JsonArray features || raw["ppLocRefL"] is not JsonArray refs)
         {

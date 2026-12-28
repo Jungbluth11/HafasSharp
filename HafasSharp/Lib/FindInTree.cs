@@ -6,16 +6,16 @@ namespace HafasSharp.Lib;
 public static class FindInTree
 {
     /// <summary>Traverses objects and arrays to find occurrences of a property.</summary>
-    /// <param name="root">The tree to search, or <see langword="null"/> for an empty search.</param>
+    /// <param name="root">The tree to search, or <see langword="null" /> for an empty search.</param>
     /// <param name="propertyName">The case-sensitive property name.</param>
     /// <returns>Matching values paired with their containing objects.</returns>
-    public static IReadOnlyList<(JsonNode? Value, JsonObject Parent)> Find(JsonNode? root, string propertyName)
+    public static (JsonNode? Value, JsonObject Parent)[] Find(JsonNode? root, string propertyName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(propertyName);
         List<(JsonNode?, JsonObject)> matches = new();
         Visit(root, propertyName, matches);
 
-        return matches;
+        return matches.ToArray();
     }
 
     private static void Visit(JsonNode? node, string propertyName, List<(JsonNode?, JsonObject)> matches)

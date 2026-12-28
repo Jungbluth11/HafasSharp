@@ -7,6 +7,18 @@ namespace HafasSharp.Parse;
 /// <summary>Parses details of an individual vehicle trip.</summary>
 public static class Trip
 {
+    /// <summary>Returns the built-in Models.Trip model for this operation.</summary>
+    public static Models.Trip Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+        bool includeScheduledDays = false, string? timetableStart = null, string? timetableEnd = null,
+        bool includeStopovers = false, bool includeRemarks = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            ParseJson(raw, timeZone, locations, includeScheduledDays, timetableStart, timetableEnd, includeStopovers,
+                includeRemarks);
+
+        return result.Deserialize<Models.Trip>(StructResult.Options);
+    }
+
     /// <summary>Parses details of an individual vehicle trip.</summary>
     /// <param name="raw">The raw HAFAS trip.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
@@ -17,7 +29,7 @@ public static class Trip
     /// <param name="includeStopovers">Whether to include intermediate stops.</param>
     /// <param name="includeRemarks">Whether to include parsed remarks.</param>
     /// <returns>The parsed trip with its endpoints and available stopovers.</returns>
-    public static JsonObject Parse(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
+    public static JsonObject ParseJson(JsonObject raw, TimeZoneInfo? timeZone = null, JsonArray? locations = null,
         bool includeScheduledDays = false, string? timetableStart = null, string? timetableEnd = null,
         bool includeStopovers = false, bool includeRemarks = false)
     {
@@ -56,7 +68,7 @@ public static class Trip
             ["type"] = "JNY", ["dep"] = departure.DeepClone(), ["arr"] = arrival.DeepClone(), ["jny"] = raw.DeepClone()
         };
 
-        JsonObject leg = JourneyLeg.Parse(fakeLeg, date, timeZone ?? TimeZoneInfo.Utc, locations,
+        JsonObject leg = JourneyLeg.ParseJson(fakeLeg, date, timeZone ?? TimeZoneInfo.Utc, locations,
             includeStopovers, includeRemarks: includeRemarks);
 
         JsonObject result = new();

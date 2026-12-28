@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 using HafasSharp.P.Db;
 
 namespace HafasSharp.Parse;
@@ -6,6 +8,17 @@ namespace HafasSharp.Parse;
 /// <summary>Parses an individual leg of a connection.</summary>
 public static class JourneyLeg
 {
+    /// <summary>Returns the built-in Models.Leg model for this operation.</summary>
+    public static Leg Parse(JsonObject raw, string date, TimeZoneInfo timeZone, JsonArray? locations = null,
+        bool includeStopovers = false, JsonArray? loadFactors = null, bool firstClass = false, bool includeRemarks = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            ParseJson(raw, date, timeZone, locations, includeStopovers, loadFactors, firstClass, includeRemarks);
+
+        return result.Deserialize<Leg>(StructResult.Options);
+    }
+
     /// <summary>Parses an individual leg of a connection.</summary>
     /// <param name="raw">The raw HAFAS leg.</param>
     /// <param name="date">The service date in <c>yyyyMMdd</c> format.</param>
@@ -16,7 +29,7 @@ public static class JourneyLeg
     /// <param name="firstClass">Whether to use first-class occupancy on profiles that provide class-specific data.</param>
     /// <param name="includeRemarks">Whether to include parsed remarks.</param>
     /// <returns>The parsed leg.</returns>
-    public static JsonObject Parse(JsonObject raw, string date, TimeZoneInfo timeZone, JsonArray? locations = null,
+    public static JsonObject ParseJson(JsonObject raw, string date, TimeZoneInfo timeZone, JsonArray? locations = null,
         bool includeStopovers = false, JsonArray? loadFactors = null, bool firstClass = false, bool includeRemarks = false)
     {
         JsonObject departure = raw["dep"] as JsonObject ?? new JsonObject();
@@ -110,7 +123,7 @@ public static class JourneyLeg
             }
             else if (journey["poly"] is JsonObject rawPolyline)
             {
-                result["polyline"] = Polyline.Parse(rawPolyline);
+                result["polyline"] = Polyline.ParseJson(rawPolyline);
             }
 
             string? loadFactor = JourneyParsing.ParseLoadFactor(
@@ -130,7 +143,7 @@ public static class JourneyLeg
 
                 foreach (JsonObject stop in stops.OfType<JsonObject>())
                 {
-                    JsonObject parsedStop = Stopover.Parse(stop, date, timeZone, locations, includeRemarks);
+                    JsonObject parsedStop = Stopover.ParseJson(stop, date, timeZone, locations, includeRemarks);
 
                     if (parsedStop["passBy"]?.ToString() != "true")
                     {
@@ -293,7 +306,7 @@ public static class JourneyLeg
         if (Int(stop["locX"]) is { } index && locations is not null && index >= 0 && index < locations.Count &&
             locations[index] is JsonObject raw)
         {
-            return Location.Parse(raw);
+            return Location.ParseJson(raw);
         }
 
         return null;

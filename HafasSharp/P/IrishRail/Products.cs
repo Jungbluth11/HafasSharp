@@ -4,5 +4,5 @@ namespace HafasSharp.P.IrishRail;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>irish-rail</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("irish-rail").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("irish-rail").Products;
 }

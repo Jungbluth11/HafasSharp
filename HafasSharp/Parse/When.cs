@@ -1,7 +1,7 @@
 namespace HafasSharp.Parse;
 
 /// <summary>The effective, scheduled, and forecast times of a timetable event.</summary>
-/// <param name="When">The effective time, or <see langword="null"/> for a cancelled event.</param>
+/// <param name="When">The effective time, or <see langword="null" /> for a cancelled event.</param>
 /// <param name="PlannedWhen">The scheduled time, if available.</param>
 /// <param name="PrognosedWhen">The forecast time, if available.</param>
 /// <param name="DelaySeconds">The forecast minus scheduled time in seconds, if both are available.</param>

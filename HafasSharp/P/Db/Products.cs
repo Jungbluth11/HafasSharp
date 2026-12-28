@@ -4,5 +4,5 @@ namespace HafasSharp.P.Db;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>db</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("db").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("db").Products;
 }

@@ -1,14 +1,24 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.P.Oebb;
 
 /// <summary>Normalizes ÖBB locations.</summary>
 public static class Parsing
 {
+    /// <summary>Returns the built-in Stop model for this operation.</summary>
+    public static Stop FixWeirdPoi(JsonObject parsedLocation, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FixWeirdPoiJson(parsedLocation);
+
+        return result.Deserialize<Stop>(StructResult.Options);
+    }
+
     /// <summary>Repairs the representation of ÖBB points of interest.</summary>
     /// <param name="parsedLocation">The parsed location to update.</param>
     /// <returns>The resulting parsed location.</returns>
-    public static JsonObject FixWeirdPoi(JsonObject parsedLocation)
+    public static JsonObject FixWeirdPoiJson(JsonObject parsedLocation)
     {
         ArgumentNullException.ThrowIfNull(parsedLocation);
         string? type = parsedLocation["type"]?.ToString();

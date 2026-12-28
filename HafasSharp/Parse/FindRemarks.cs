@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Parse;
 
@@ -11,7 +13,7 @@ public static class FindRemarks
     public static void ApplyToLeg(JsonObject leg, JsonArray? references)
     {
         ArgumentNullException.ThrowIfNull(leg);
-        JsonArray parsed = Parse(references);
+        JsonArray parsed = ParseJson(references);
 
         if (parsed.Count == 0)
         {
@@ -61,10 +63,17 @@ public static class FindRemarks
         }
     }
 
+    /// <summary>Returns typed remarks and their associated references.</summary>
+    public static (Remark Remark, RemarkReference Reference)[] Parse(JsonArray? references,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        return RemarkPairs.Convert(ParseJson(references));
+    }
+
     /// <summary>Collects remarks and retains the reference that supplied each one.</summary>
     /// <param name="references">References with resolved hint or warning objects.</param>
     /// <returns>An array of <c>[remark, reference]</c> pairs.</returns>
-    public static JsonArray Parse(JsonArray? references)
+    public static JsonArray ParseJson(JsonArray? references)
     {
         JsonArray results = new();
 
@@ -89,14 +98,22 @@ public static class FindRemarks
         return results;
     }
 
+    /// <summary>Returns the resolved remarks.</summary>
+    public static Remark[] Parsed(JsonArray? references, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode result = ParsedJson(references);
+
+        return result.Deserialize<Remark[]>(StructResult.Options) ?? [];
+    }
+
     /// <summary>Collects only the remark objects from resolved references.</summary>
     /// <param name="references">References with resolved hint or warning objects.</param>
     /// <returns>An array containing the parsed remarks.</returns>
-    public static JsonArray Parsed(JsonArray? references)
+    public static JsonArray ParsedJson(JsonArray? references)
     {
         JsonArray remarks = new();
 
-        foreach (JsonArray pair in Parse(references).OfType<JsonArray>())
+        foreach (JsonArray pair in ParseJson(references).OfType<JsonArray>())
         {
             if (pair.Count > 0)
             {
@@ -107,12 +124,19 @@ public static class FindRemarks
         return remarks;
     }
 
+    /// <summary>Returns typed remarks and their associated references.</summary>
+    public static (Remark Remark, RemarkReference Reference)[] Resolve(JsonArray? references,
+        JsonArray? hints, JsonArray? warnings, ResultFormat format = ResultFormat.Struct)
+    {
+        return RemarkPairs.Convert(ResolveJson(references, hints, warnings));
+    }
+
     /// <summary>Resolves raw remark indices against hint and warning tables.</summary>
     /// <param name="references">Raw indexed remark references.</param>
     /// <param name="hints">The shared indexed hint table.</param>
     /// <param name="warnings">The shared indexed warning table.</param>
     /// <returns>An array of <c>[remark, reference]</c> pairs for resolved references.</returns>
-    public static JsonArray Resolve(JsonArray? references, JsonArray? hints, JsonArray? warnings)
+    public static JsonArray ResolveJson(JsonArray? references, JsonArray? hints, JsonArray? warnings)
     {
         JsonArray resolved = new();
 
@@ -140,7 +164,7 @@ public static class FindRemarks
             resolved.Add(reference);
         }
 
-        return Parse(resolved);
+        return ParseJson(resolved);
     }
 
     private static void AppendRemarks(JsonObject target, IEnumerable<JsonNode?> remarks)

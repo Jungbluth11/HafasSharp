@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -6,11 +7,19 @@ namespace HafasSharp.Parse;
 /// <summary>Parses line details from a HAFAS product record.</summary>
 public static class Line
 {
+    /// <summary>Returns the built-in <c>Models.Line</c> model for this operation.</summary>
+    public static Models.Line? Parse(JsonObject? raw, HafasProfile? profile = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result = ParseJson(raw, profile);
+
+        return result?.Deserialize<Models.Line>(StructResult.Options);
+    }
+
     /// <summary>Parses line details from a HAFAS product record.</summary>
     /// <param name="raw">The provider product record, if present.</param>
     /// <param name="profile">The optional profile used to map products and normalize line details.</param>
-    /// <returns>The parsed line, or <see langword="null"/> when the input is absent.</returns>
-    public static JsonObject? Parse(JsonObject? raw, HafasProfile? profile = null)
+    /// <returns>The parsed line, or <see langword="null" /> when the input is absent.</returns>
+    public static JsonObject? ParseJson(JsonObject? raw, HafasProfile? profile = null)
     {
         if (raw is null)
         {
@@ -32,12 +41,12 @@ public static class Line
             ["fahrtNr"] = JsonTruthiness.IsTruthy(tripNumber) ? tripNumber?.DeepClone() : null
         };
 
-        if (productContext?["admin"] is JsonValue admin && admin.TryGetValue<string>(out string? adminCode))
+        if (productContext?["admin"] is JsonValue admin && admin.TryGetValue(out string? adminCode))
         {
             result["adminCode"] = adminCode;
         }
 
-        if (productContext?["catOut"] is JsonValue category && category.TryGetValue<string>(out string? productName) &&
+        if (productContext?["catOut"] is JsonValue category && category.TryGetValue(out string? productName) &&
             !string.IsNullOrWhiteSpace(productName))
         {
             result["productName"] = productName.Trim();

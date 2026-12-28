@@ -4,5 +4,5 @@ namespace HafasSharp.P.Vmt;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>vmt</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("vmt").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("vmt").Products;
 }

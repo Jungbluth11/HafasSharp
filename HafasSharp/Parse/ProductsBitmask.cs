@@ -7,7 +7,7 @@ public static class ProductsBitmask
     /// <param name="profile">The provider profile.</param>
     /// <param name="bitmask">The product class bits supplied by the provider.</param>
     /// <returns>A dictionary indicating which products are represented by the mask.</returns>
-    public static IReadOnlyDictionary<string, bool> Parse(HafasProfile profile, long bitmask)
+    public static Dictionary<string, bool> Parse(HafasProfile profile, long bitmask)
     {
         ArgumentNullException.ThrowIfNull(profile);
 

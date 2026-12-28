@@ -1,14 +1,24 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Parse;
 
 /// <summary>Normalizes a HAFAS hint or status record.</summary>
 public static class Hint
 {
+    /// <summary>Returns the built-in <c>Models.Remark</c> model for this operation.</summary>
+    public static Remark? Parse(JsonObject raw, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result = ParseJson(raw);
+
+        return result?.Deserialize<Remark>(StructResult.Options);
+    }
+
     /// <summary>Normalizes a HAFAS hint or status record.</summary>
     /// <param name="raw">The provider hint record.</param>
-    /// <returns>The parsed hint, or <see langword="null"/> for unsupported types.</returns>
-    public static JsonObject? Parse(JsonObject raw)
+    /// <returns>The parsed hint, or <see langword="null" /> for unsupported types.</returns>
+    public static JsonObject? ParseJson(JsonObject raw)
     {
         ArgumentNullException.ThrowIfNull(raw);
         string? type = raw["type"]?.ToString();

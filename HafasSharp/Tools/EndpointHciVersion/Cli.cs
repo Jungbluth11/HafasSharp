@@ -30,7 +30,7 @@ public static class Cli
         {
             var profile = ProviderProfiles.Create(remaining[0]);
             using var client = new global::HafasSharp.HafasClient(profile, "hafas-client-endpoint-hci-version");
-            var serverInfo = await client.ServerInfoAsync(cancellationToken: cancellationToken).ConfigureAwait(false) as System.Text.Json.Nodes.JsonObject;
+            var serverInfo = await client.ServerInfoJsonAsync(cancellationToken: cancellationToken).ConfigureAwait(false) as System.Text.Json.Nodes.JsonObject;
             var version = serverInfo?["hciVersion"]?.ToString();
             if (string.IsNullOrWhiteSpace(version))
                 throw new InvalidOperationException("Invalid or unexpected server response: HCI version is missing.");

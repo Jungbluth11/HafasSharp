@@ -4,5 +4,5 @@ namespace HafasSharp.P.Cfl;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>cfl</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("cfl").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("cfl").Products;
 }

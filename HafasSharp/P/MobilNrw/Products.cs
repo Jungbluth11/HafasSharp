@@ -4,5 +4,5 @@ namespace HafasSharp.P.MobilNrw;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>mobil-nrw</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("mobil-nrw").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("mobil-nrw").Products;
 }

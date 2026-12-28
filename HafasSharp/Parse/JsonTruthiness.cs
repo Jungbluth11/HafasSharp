@@ -7,7 +7,7 @@ internal static class JsonTruthiness
 {
     public static bool IsBooleanFalse(JsonNode? value)
     {
-        return value is JsonValue jsonValue && jsonValue.TryGetValue<bool>(out bool boolean) && !boolean;
+        return value is JsonValue jsonValue && jsonValue.TryGetValue(out bool boolean) && !boolean;
     }
 
     public static bool IsTruthy(JsonNode? value)
@@ -22,12 +22,12 @@ internal static class JsonTruthiness
             return true;
         }
 
-        if (jsonValue.TryGetValue<bool>(out bool boolean))
+        if (jsonValue.TryGetValue(out bool boolean))
         {
             return boolean;
         }
 
-        if (jsonValue.TryGetValue<string>(out string? text))
+        if (jsonValue.TryGetValue(out string? text))
         {
             return !string.IsNullOrEmpty(text);
         }

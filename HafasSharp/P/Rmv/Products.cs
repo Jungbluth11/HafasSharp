@@ -4,5 +4,5 @@ namespace HafasSharp.P.Rmv;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>rmv</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("rmv").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("rmv").Products;
 }

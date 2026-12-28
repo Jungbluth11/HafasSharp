@@ -9,20 +9,27 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using HafasSharp.Format;
 using HafasSharp.Lib;
+using HafasSharp.Models;
 using HafasSharp.P;
 using HafasSharp.P.Bvg;
 using HafasSharp.P.Db;
 using HafasSharp.P.Vbb;
 using HafasSharp.Parse;
+using Journey = HafasSharp.Parse.Journey;
 using JourneyParsing = HafasSharp.P.Db.JourneyParsing;
+using Line = HafasSharp.Parse.Line;
 using Location = HafasSharp.Format.Location;
 using LocationParser = HafasSharp.Parse.Location;
+using Movement = HafasSharp.Parse.Movement;
 using TripParser = HafasSharp.Parse.Trip;
 
 namespace HafasSharp;
 
-/// <summary>Queries a HAFAS mgate endpoint and parses service responses into JSON results.</summary>
-/// <remarks>Endpoint methods return parsed JSON whose shape depends on the operation and provider. Use <see cref="SendAsync"/> for direct mgate service calls.</remarks>
+/// <summary>Queries a HAFAS mgate endpoint and parses service responses into typed results.</summary>
+/// <remarks>
+///     Endpoint methods return structs by default. Use the JsonAsync variants for JSON and <c>SendAsync</c> for
+///     direct mgate service calls.
+/// </remarks>
 public sealed class HafasClient : IDisposable
 {
     private static readonly string UserAgentRandomizationId = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(3));
@@ -33,25 +40,26 @@ public sealed class HafasClient : IDisposable
     private static readonly Lazy<X509Certificate2> KvbIntermediateCertificate = new(() =>
         LoadEmbeddedCertificate("HafasSharp.P.Kvb.thawte-tls-rsa-ca-g1.crt.pem"));
 
+
     private readonly HttpClient _httpClient;
 
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
     private readonly bool _ownsHttpClient;
 
     /// <summary>Gets the profile used for requests and response parsing.</summary>
     public HafasProfile Profile { get; }
+
     /// <summary>Gets the configured HTTP user agent.</summary>
     public string UserAgent { get; }
 
     /// <summary>Creates a client for the selected HAFAS provider.</summary>
     /// <param name="profile">The provider profile.</param>
     /// <param name="userAgent">An HTTP user agent that identifies your application and provides contact information.</param>
-    /// <param name="httpClient">The HTTP client to use, or <see langword="null"/> to create one owned by this instance.</param>
+    /// <param name="httpClient">The HTTP client to use, or <see langword="null" /> to create one owned by this instance.</param>
     /// <exception cref="ArgumentNullException">The profile or user agent is null.</exception>
     /// <exception cref="ArgumentException">The profile is invalid or the user agent is blank or a placeholder.</exception>
     public HafasClient(HafasProfile profile, string userAgent, HttpClient? httpClient = null)
@@ -60,7 +68,7 @@ public sealed class HafasClient : IDisposable
         ValidateProfile.Validate(Profile);
         ArgumentException.ThrowIfNullOrWhiteSpace(userAgent);
 
-        if (new[] { "my-awesome-program", "hafas-client-example", "link-to-your-project-or-email" }
+        if (new[] {"my-awesome-program", "hafas-client-example", "link-to-your-project-or-email"}
             .Contains(userAgent, StringComparer.OrdinalIgnoreCase))
         {
             throw new ArgumentException("Set a User-Agent that tells API operators how to contact you.", nameof(userAgent));
@@ -80,11 +88,43 @@ public sealed class HafasClient : IDisposable
         }
     }
 
+    /// <summary>Returns the built-in <c>ArrivalsResult</c> model for this operation.</summary>
+    public async Task<ArrivalsResult?> ArrivalsAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
+        int? results = null, CancellationToken cancellationToken = default, bool remarks = true, string? lineId = null,
+        string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
+        IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
+        bool linesOfStops = false, HafasRequestOptions? requestOptions = null, bool firstClass = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await ArrivalsJsonAsync(stationId, when, durationMinutes, results, cancellationToken, remarks, lineId, directionId,
+                    includeRelatedStations, stopovers, products, subStops, entrances, linesOfStops, requestOptions, firstClass)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<ArrivalsResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>ArrivalsResult</c> model for this operation.</summary>
+    public async Task<ArrivalsResult?> ArrivalsAsync(JsonObject station, DateTimeOffset? when = null, int durationMinutes = 10,
+        int? results = null, CancellationToken cancellationToken = default, bool remarks = true, string? lineId = null,
+        string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
+        IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
+        bool linesOfStops = false, HafasRequestOptions? requestOptions = null, bool firstClass = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await ArrivalsJsonAsync(station, when, durationMinutes, results, cancellationToken, remarks, lineId, directionId,
+                    includeRelatedStations, stopovers, products, subStops, entrances, linesOfStops, requestOptions, firstClass)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<ArrivalsResult>(StructResult.Options);
+    }
+
     /// <summary>Queries a station's arrival board.</summary>
     /// <param name="stationId">The provider's station or stop ID.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationMinutes">The search window in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
     /// <param name="lineId">A line ID to filter by, if supplied.</param>
@@ -101,7 +141,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> ArrivalsAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
+    public Task<JsonNode?> ArrivalsJsonAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
         int? results = null, CancellationToken cancellationToken = default, bool remarks = true,
         string? lineId = null, string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
@@ -114,9 +154,9 @@ public sealed class HafasClient : IDisposable
 
     /// <summary>Queries a station's arrival board.</summary>
     /// <param name="station">A parsed location with type <c>station</c> or <c>stop</c>.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationMinutes">The search window in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
     /// <param name="lineId">A line ID to filter by, if supplied.</param>
@@ -133,7 +173,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> ArrivalsAsync(JsonObject station, DateTimeOffset? when = null, int durationMinutes = 10,
+    public Task<JsonNode?> ArrivalsJsonAsync(JsonObject station, DateTimeOffset? when = null, int durationMinutes = 10,
         int? results = null, CancellationToken cancellationToken = default, bool remarks = true,
         string? lineId = null, string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
@@ -144,11 +184,44 @@ public sealed class HafasClient : IDisposable
             firstClass);
     }
 
+    /// <summary>Returns the built-in <c>DeparturesResult</c> model for this operation.</summary>
+    public async Task<DeparturesResult?> DeparturesAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
+        int? results = null, CancellationToken cancellationToken = default, bool remarks = true, string? lineId = null,
+        string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
+        IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
+        bool linesOfStops = false, HafasRequestOptions? requestOptions = null, bool firstClass = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await DeparturesJsonAsync(stationId, when, durationMinutes, results, cancellationToken, remarks, lineId, directionId,
+                    includeRelatedStations, stopovers, products, subStops, entrances, linesOfStops, requestOptions, firstClass)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<DeparturesResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>DeparturesResult</c> model for this operation.</summary>
+    public async Task<DeparturesResult?> DeparturesAsync(JsonObject station, DateTimeOffset? when = null,
+        int durationMinutes = 10,
+        int? results = null, CancellationToken cancellationToken = default, bool remarks = true, string? lineId = null,
+        string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
+        IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
+        bool linesOfStops = false, HafasRequestOptions? requestOptions = null, bool firstClass = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await DeparturesJsonAsync(station, when, durationMinutes, results, cancellationToken, remarks, lineId, directionId,
+                    includeRelatedStations, stopovers, products, subStops, entrances, linesOfStops, requestOptions, firstClass)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<DeparturesResult>(StructResult.Options);
+    }
+
     /// <summary>Queries a station's departure board.</summary>
     /// <param name="stationId">The provider's station or stop ID.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationMinutes">The search window in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
     /// <param name="lineId">A line ID to filter by, if supplied.</param>
@@ -165,7 +238,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> DeparturesAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
+    public Task<JsonNode?> DeparturesJsonAsync(string stationId, DateTimeOffset? when = null, int durationMinutes = 10,
         int? results = null, CancellationToken cancellationToken = default, bool remarks = true,
         string? lineId = null, string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
@@ -178,9 +251,9 @@ public sealed class HafasClient : IDisposable
 
     /// <summary>Queries a station's departure board.</summary>
     /// <param name="station">A parsed location with type <c>station</c> or <c>stop</c>.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationMinutes">The search window in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
     /// <param name="lineId">A line ID to filter by, if supplied.</param>
@@ -197,7 +270,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> DeparturesAsync(JsonObject station, DateTimeOffset? when = null, int durationMinutes = 10,
+    public Task<JsonNode?> DeparturesJsonAsync(JsonObject station, DateTimeOffset? when = null, int durationMinutes = 10,
         int? results = null, CancellationToken cancellationToken = default, bool remarks = true,
         string? lineId = null, string? directionId = null, bool includeRelatedStations = true, bool stopovers = false,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
@@ -208,122 +281,82 @@ public sealed class HafasClient : IDisposable
             firstClass);
     }
 
-    /// <summary>Searches for public transport connections.</summary>
-    /// <param name="fromStationId">The provider's origin station ID.</param>
-    /// <param name="toStationId">The provider's destination station ID.</param>
-    /// <param name="departure">The departure time, or the arrival deadline when <paramref name="arriveBy"/> is set. Uses the current time when omitted for a new search.</param>
-    /// <param name="arriveBy">Whether to search by arrival deadline. Requires provider support.</param>
-    /// <param name="transfers">The maximum number of transfers. Use <c>-1</c> for the provider default.</param>
-    /// <param name="transferTimeMinutes">The minimum transfer time in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
-    /// <param name="stopovers">Whether to include intermediate stops.</param>
-    /// <param name="polylines">Whether to include route geometry.</param>
-    /// <param name="contextToken">An earlier or later search reference. Supply it without an explicit departure time or arrival deadline.</param>
-    /// <param name="cancellationToken">A token that cancels the operation.</param>
-    /// <param name="dbOptions">DB-specific routing and fare options. Requires the DB profile.</param>
-    /// <param name="remarks">Whether to include parsed journey remarks.</param>
-    /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
-    /// <param name="walkingSpeed">The walking speed (<c>slow</c>, <c>normal</c>, or <c>fast</c>) for supporting profiles.</param>
-    /// <param name="accessibility">The accessibility filter (<c>none</c>, <c>partial</c>, or <c>complete</c>).</param>
-    /// <param name="scheduledDays">Whether to include scheduled service dates.</param>
-    /// <param name="bike">Whether to require bicycle carriage.</param>
-    /// <param name="viaStationId">An optional intermediate station ID.</param>
-    /// <param name="startWithWalking">Whether to allow an initial walking leg.</param>
-    /// <param name="tickets">Whether to request fares and ticket offers.</param>
-    /// <param name="subStops">Whether to include sub-stops in parsed locations.</param>
-    /// <param name="entrances">Whether to include entrances in parsed locations.</param>
-    /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
-    /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
-    /// <returns>A task whose result is an object containing <c>journeys</c>, <c>earlierRef</c>, <c>laterRef</c>, and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.</returns>
-    /// <exception cref="NotSupportedException">The selected profile does not support arrival-time searches.</exception>
-    /// <exception cref="ArgumentException">A paging token was combined with an explicit time or arrival deadline, or the search options are invalid.</exception>
-    /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
-    /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
-    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> JourneysAsync(string fromStationId, string toStationId, DateTimeOffset? departure = null,
-        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
-        bool stopovers = false, bool polylines = false, string? contextToken = null,
-        CancellationToken cancellationToken = default,
-        JourneyOptions? dbOptions = null, bool remarks = true,
-        IReadOnlyDictionary<string, bool>? products = null, string walkingSpeed = "normal", string? accessibility = "none",
-        bool scheduledDays = false, bool bike = false, string? viaStationId = null,
-        bool startWithWalking = true, bool tickets = false, bool subStops = true, bool entrances = true,
-        HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
+    /// <summary>Returns the built-in <c>JourneysResult</c> model for this operation.</summary>
+    public async Task<JourneysResult?> JourneysAsync(string fromStationId, string toStationId, DateTimeOffset? departure = null,
+        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null, bool stopovers = false,
+        bool polylines = false, string? contextToken = null, CancellationToken cancellationToken = default,
+        JourneyOptions? dbOptions = null, bool remarks = true, IReadOnlyDictionary<string, bool>? products = null,
+        string walkingSpeed = "normal", string? accessibility = "none", bool scheduledDays = false, bool bike = false,
+        string? viaStationId = null, bool startWithWalking = true, bool tickets = false, bool subStops = true,
+        bool entrances = true, HafasRequestOptions? requestOptions = null, bool linesOfStops = false,
+        ResultFormat format = ResultFormat.Struct)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(fromStationId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(toStationId);
-        ValidateStationId(fromStationId, nameof(fromStationId));
-        ValidateStationId(toStationId, nameof(toStationId));
+        JsonNode? result =
+            await JourneysJsonAsync(fromStationId, toStationId, departure, arriveBy, transfers, transferTimeMinutes, results,
+                    stopovers, polylines, contextToken, cancellationToken, dbOptions, remarks, products, walkingSpeed,
+                    accessibility,
+                    scheduledDays, bike, viaStationId, startWithWalking, tickets, subStops, entrances, requestOptions,
+                    linesOfStops)
+                .ConfigureAwait(false);
 
-        if (viaStationId is not null)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(viaStationId);
-        }
-
-        if (viaStationId is not null)
-        {
-            ValidateStationId(viaStationId, nameof(viaStationId));
-        }
-
-        return JourneysCoreAsync(Station.Format(fromStationId), Station.Format(toStationId), departure, arriveBy,
-            transfers, transferTimeMinutes, results, stopovers, polylines, contextToken, cancellationToken,
-            dbOptions, remarks, products, walkingSpeed, accessibility, scheduledDays, bike,
-            string.IsNullOrWhiteSpace(viaStationId) ? null : new JsonObject { ["loc"] = Station.Format(viaStationId) },
-            startWithWalking, tickets, subStops, entrances, requestOptions, linesOfStops);
+        return result is JsonArray {Count: 0}
+            ? new JourneysResult {Journeys = []}
+            : result?.Deserialize<JourneysResult>(StructResult.Options);
     }
 
-    /// <summary>Searches for public transport connections.</summary>
-    /// <param name="from">The parsed origin station, stop, address, or point of interest.</param>
-    /// <param name="to">The parsed destination station, stop, address, or point of interest.</param>
-    /// <param name="departure">The departure time, or the arrival deadline when <paramref name="arriveBy"/> is set. Uses the current time when omitted for a new search.</param>
-    /// <param name="arriveBy">Whether to search by arrival deadline. Requires provider support.</param>
-    /// <param name="transfers">The maximum number of transfers. Use <c>-1</c> for the provider default.</param>
-    /// <param name="transferTimeMinutes">The minimum transfer time in minutes.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
-    /// <param name="stopovers">Whether to include intermediate stops.</param>
-    /// <param name="polylines">Whether to include route geometry.</param>
-    /// <param name="contextToken">An earlier or later search reference. Supply it without an explicit departure time or arrival deadline.</param>
-    /// <param name="cancellationToken">A token that cancels the operation.</param>
-    /// <param name="dbOptions">DB-specific routing and fare options. Requires the DB profile.</param>
-    /// <param name="remarks">Whether to include parsed journey remarks.</param>
-    /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
-    /// <param name="walkingSpeed">The walking speed (<c>slow</c>, <c>normal</c>, or <c>fast</c>) for supporting profiles.</param>
-    /// <param name="accessibility">The accessibility filter (<c>none</c>, <c>partial</c>, or <c>complete</c>).</param>
-    /// <param name="scheduledDays">Whether to include scheduled service dates.</param>
-    /// <param name="bike">Whether to require bicycle carriage.</param>
-    /// <param name="via">An optional parsed intermediate location.</param>
-    /// <param name="startWithWalking">Whether to allow an initial walking leg.</param>
-    /// <param name="tickets">Whether to request fares and ticket offers.</param>
-    /// <param name="subStops">Whether to include sub-stops in parsed locations.</param>
-    /// <param name="entrances">Whether to include entrances in parsed locations.</param>
-    /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
-    /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
-    /// <returns>A task whose result is an object containing <c>journeys</c>, <c>earlierRef</c>, <c>laterRef</c>, and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.</returns>
-    /// <exception cref="NotSupportedException">The selected profile does not support arrival-time searches.</exception>
-    /// <exception cref="ArgumentException">A paging token was combined with an explicit time or arrival deadline, or the search options are invalid.</exception>
-    /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
-    /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
-    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> JourneysAsync(JsonObject from, JsonObject to, DateTimeOffset? departure = null,
-        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
-        bool stopovers = false, bool polylines = false, string? contextToken = null,
-        CancellationToken cancellationToken = default,
-        JourneyOptions? dbOptions = null, bool remarks = true,
-        IReadOnlyDictionary<string, bool>? products = null, string walkingSpeed = "normal", string? accessibility = "none",
-        bool scheduledDays = false, bool bike = false, JsonObject? via = null,
-        bool startWithWalking = true, bool tickets = false, bool subStops = true, bool entrances = true,
-        HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
+    /// <summary>Returns the built-in <c>JourneysResult</c> model for this operation.</summary>
+    public async Task<JourneysResult?> JourneysAsync(JsonObject from, JsonObject to, DateTimeOffset? departure = null,
+        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null, bool stopovers = false,
+        bool polylines = false, string? contextToken = null, CancellationToken cancellationToken = default,
+        JourneyOptions? dbOptions = null, bool remarks = true, IReadOnlyDictionary<string, bool>? products = null,
+        string walkingSpeed = "normal", string? accessibility = "none", bool scheduledDays = false, bool bike = false,
+        JsonObject? via = null, bool startWithWalking = true, bool tickets = false, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
     {
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(to);
-        JsonObject formattedFrom = FormatJourneyLocation(from, nameof(from));
-        JsonObject formattedTo = FormatJourneyLocation(to, nameof(to));
-        JsonObject? formattedVia = via is null ? null : new JsonObject { ["loc"] = FormatJourneyLocation(via, nameof(via)) };
+        JsonNode? result =
+            await JourneysJsonAsync(from, to, departure, arriveBy, transfers, transferTimeMinutes, results, stopovers, polylines,
+                contextToken, cancellationToken, dbOptions, remarks, products, walkingSpeed, accessibility, scheduledDays, bike,
+                via, startWithWalking, tickets, subStops, entrances, requestOptions, linesOfStops).ConfigureAwait(false);
 
-        return JourneysCoreAsync(formattedFrom, formattedTo, departure, arriveBy, transfers, transferTimeMinutes,
-            results, stopovers, polylines, contextToken, cancellationToken, dbOptions, remarks, products,
-            walkingSpeed, accessibility, scheduledDays, bike, formattedVia, startWithWalking, tickets, subStops, entrances,
-            requestOptions, linesOfStops);
+        return result is JsonArray {Count: 0}
+            ? new JourneysResult {Journeys = []}
+            : result?.Deserialize<JourneysResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>JourneysResult</c> model for this operation.</summary>
+    public async Task<JourneysResult?> JourneysFromTripAsync(string tripId, string previousStopId,
+        DateTimeOffset departureAtPreviousStop, string destinationId, int transferTimeMinutes = 0, bool stopovers = false,
+        bool tickets = false, bool polylines = false, CancellationToken cancellationToken = default,
+        JourneyOptions? dbOptions = null, bool remarks = true, IReadOnlyDictionary<string, bool>? products = null,
+        bool scheduledDays = false, string? accessibility = "none", bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await JourneysFromTripJsonAsync(tripId, previousStopId, departureAtPreviousStop, destinationId, transferTimeMinutes,
+                stopovers, tickets, polylines, cancellationToken, dbOptions, remarks, products, scheduledDays, accessibility,
+                subStops, entrances, requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result is JsonArray {Count: 0}
+            ? new JourneysResult {Journeys = []}
+            : result?.Deserialize<JourneysResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>JourneysResult</c> model for this operation.</summary>
+    public async Task<JourneysResult?> JourneysFromTripAsync(string tripId, JsonObject previousStopover, JsonObject destination,
+        int transferTimeMinutes = 0, bool stopovers = false, bool tickets = false, bool polylines = false,
+        CancellationToken cancellationToken = default, JourneyOptions? dbOptions = null, bool remarks = true,
+        IReadOnlyDictionary<string, bool>? products = null, bool scheduledDays = false, string? accessibility = "none",
+        bool subStops = true, bool entrances = true, HafasRequestOptions? requestOptions = null, bool linesOfStops = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await JourneysFromTripJsonAsync(tripId, previousStopover, destination, transferTimeMinutes, stopovers, tickets,
+                polylines, cancellationToken, dbOptions, remarks, products, scheduledDays, accessibility, subStops, entrances,
+                requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result is JsonArray {Count: 0}
+            ? new JourneysResult {Journeys = []}
+            : result?.Deserialize<JourneysResult>(StructResult.Options);
     }
 
     /// <summary>Searches for connections to a destination while continuing from an existing trip.</summary>
@@ -345,13 +378,16 @@ public sealed class HafasClient : IDisposable
     /// <param name="entrances">Whether to include entrances in parsed locations.</param>
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
     /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
-    /// <returns>A task whose result is an object containing <c>journeys</c> and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.</returns>
+    /// <returns>
+    ///     A task whose result is an object containing <c>journeys</c> and <c>realtimeDataUpdatedAt</c>, or an empty
+    ///     array if the provider omits the journey list.
+    /// </returns>
     /// <exception cref="NotSupportedException">The selected profile does not support this operation.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The previous departure is in the future or the transfer time is negative.</exception>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> JourneysFromTripAsync(string tripId, string previousStopId,
+    public async Task<JsonNode?> JourneysFromTripJsonAsync(string tripId, string previousStopId,
         DateTimeOffset departureAtPreviousStop, string destinationId, int transferTimeMinutes = 0,
         bool stopovers = false, bool tickets = false, bool polylines = false,
         CancellationToken cancellationToken = default, JourneyOptions? dbOptions = null,
@@ -383,14 +419,14 @@ public sealed class HafasClient : IDisposable
 
         TimeZoneInfo timeZone = LuxonTimezones.For(Profile);
         JsonArray journeyFilters = DefaultProductFilter(products);
-        JsonObject? accessibilityFilter = Filters.Accessibility(accessibility ?? "");
+        JsonObject? accessibilityFilter = Filters.AccessibilityJson(accessibility ?? "");
 
         if (accessibilityFilter is not null)
         {
             journeyFilters.Add(accessibilityFilter);
         }
 
-        JsonObject request = RequestFormatting.FormatJourneysFromTripRequest(tripId,
+        JsonObject request = RequestFormatting.FormatJourneysFromTripRequestJson(tripId,
             previousStopId, departureAtPreviousStop, destinationId, transferTimeMinutes, stopovers, tickets,
             polylines, timeZone, journeyFilters);
 
@@ -405,7 +441,7 @@ public sealed class HafasClient : IDisposable
 
             if (tickets)
             {
-                dbOptions = dbOptions with { Tickets = true };
+                dbOptions = dbOptions with {Tickets = true};
             }
 
             JourneyRequestFormatting.Apply(request, dbOptions);
@@ -433,7 +469,7 @@ public sealed class HafasClient : IDisposable
             journeys.Add(journey);
         }
 
-        return new JsonObject { ["journeys"] = journeys, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["journeys"] = journeys, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
     }
 
     /// <summary>Searches for connections to a destination while continuing from an existing trip.</summary>
@@ -454,13 +490,16 @@ public sealed class HafasClient : IDisposable
     /// <param name="entrances">Whether to include entrances in parsed locations.</param>
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
     /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
-    /// <returns>A task whose result is an object containing <c>journeys</c> and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.</returns>
+    /// <returns>
+    ///     A task whose result is an object containing <c>journeys</c> and <c>realtimeDataUpdatedAt</c>, or an empty
+    ///     array if the provider omits the journey list.
+    /// </returns>
     /// <exception cref="NotSupportedException">The selected profile does not support this operation.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The previous departure is in the future or the transfer time is negative.</exception>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> JourneysFromTripAsync(string tripId, JsonObject previousStopover, JsonObject destination,
+    public Task<JsonNode?> JourneysFromTripJsonAsync(string tripId, JsonObject previousStopover, JsonObject destination,
         int transferTimeMinutes = 0, bool stopovers = false, bool tickets = false, bool polylines = false,
         CancellationToken cancellationToken = default, JourneyOptions? dbOptions = null,
         bool remarks = true, IReadOnlyDictionary<string, bool>? products = null, bool scheduledDays = false,
@@ -495,9 +534,163 @@ public sealed class HafasClient : IDisposable
         string? destinationId = destination["id"]?.ToString();
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationId, nameof(destination));
 
-        return JourneysFromTripAsync(tripId, previousStopId, departureAtPreviousStop, destinationId,
+        return JourneysFromTripJsonAsync(tripId, previousStopId, departureAtPreviousStop, destinationId,
             transferTimeMinutes, stopovers, tickets, polylines, cancellationToken, dbOptions,
             remarks, products, scheduledDays, accessibility, subStops, entrances, requestOptions, linesOfStops);
+    }
+
+    /// <summary>Searches for public transport connections.</summary>
+    /// <param name="fromStationId">The provider's origin station ID.</param>
+    /// <param name="toStationId">The provider's destination station ID.</param>
+    /// <param name="departure">
+    ///     The departure time, or the arrival deadline when <paramref name="arriveBy" /> is set. Uses the
+    ///     current time when omitted for a new search.
+    /// </param>
+    /// <param name="arriveBy">Whether to search by arrival deadline. Requires provider support.</param>
+    /// <param name="transfers">The maximum number of transfers. Use <c>-1</c> for the provider default.</param>
+    /// <param name="transferTimeMinutes">The minimum transfer time in minutes.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
+    /// <param name="stopovers">Whether to include intermediate stops.</param>
+    /// <param name="polylines">Whether to include route geometry.</param>
+    /// <param name="contextToken">
+    ///     An earlier or later search reference. Supply it without an explicit departure time or
+    ///     arrival deadline.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <param name="dbOptions">DB-specific routing and fare options. Requires the DB profile.</param>
+    /// <param name="remarks">Whether to include parsed journey remarks.</param>
+    /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
+    /// <param name="walkingSpeed">The walking speed (<c>slow</c>, <c>normal</c>, or <c>fast</c>) for supporting profiles.</param>
+    /// <param name="accessibility">The accessibility filter (<c>none</c>, <c>partial</c>, or <c>complete</c>).</param>
+    /// <param name="scheduledDays">Whether to include scheduled service dates.</param>
+    /// <param name="bike">Whether to require bicycle carriage.</param>
+    /// <param name="viaStationId">An optional intermediate station ID.</param>
+    /// <param name="startWithWalking">Whether to allow an initial walking leg.</param>
+    /// <param name="tickets">Whether to request fares and ticket offers.</param>
+    /// <param name="subStops">Whether to include sub-stops in parsed locations.</param>
+    /// <param name="entrances">Whether to include entrances in parsed locations.</param>
+    /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
+    /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
+    /// <returns>
+    ///     A task whose result is an object containing <c>journeys</c>, <c>earlierRef</c>, <c>laterRef</c>, and
+    ///     <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.
+    /// </returns>
+    /// <exception cref="NotSupportedException">The selected profile does not support arrival-time searches.</exception>
+    /// <exception cref="ArgumentException">
+    ///     A paging token was combined with an explicit time or arrival deadline, or the
+    ///     search options are invalid.
+    /// </exception>
+    /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
+    /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public Task<JsonNode?> JourneysJsonAsync(string fromStationId, string toStationId, DateTimeOffset? departure = null,
+        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
+        bool stopovers = false, bool polylines = false, string? contextToken = null,
+        CancellationToken cancellationToken = default,
+        JourneyOptions? dbOptions = null, bool remarks = true,
+        IReadOnlyDictionary<string, bool>? products = null, string walkingSpeed = "normal", string? accessibility = "none",
+        bool scheduledDays = false, bool bike = false, string? viaStationId = null,
+        bool startWithWalking = true, bool tickets = false, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fromStationId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(toStationId);
+        ValidateStationId(fromStationId, nameof(fromStationId));
+        ValidateStationId(toStationId, nameof(toStationId));
+
+        if (viaStationId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(viaStationId);
+        }
+
+        if (viaStationId is not null)
+        {
+            ValidateStationId(viaStationId, nameof(viaStationId));
+        }
+
+        return JourneysCoreAsync(Station.FormatJson(fromStationId), Station.FormatJson(toStationId), departure, arriveBy,
+            transfers, transferTimeMinutes, results, stopovers, polylines, contextToken, cancellationToken,
+            dbOptions, remarks, products, walkingSpeed, accessibility, scheduledDays, bike,
+            string.IsNullOrWhiteSpace(viaStationId) ? null : new JsonObject {["loc"] = Station.FormatJson(viaStationId)},
+            startWithWalking, tickets, subStops, entrances, requestOptions, linesOfStops);
+    }
+
+    /// <summary>Searches for public transport connections.</summary>
+    /// <param name="from">The parsed origin station, stop, address, or point of interest.</param>
+    /// <param name="to">The parsed destination station, stop, address, or point of interest.</param>
+    /// <param name="departure">
+    ///     The departure time, or the arrival deadline when <paramref name="arriveBy" /> is set. Uses the
+    ///     current time when omitted for a new search.
+    /// </param>
+    /// <param name="arriveBy">Whether to search by arrival deadline. Requires provider support.</param>
+    /// <param name="transfers">The maximum number of transfers. Use <c>-1</c> for the provider default.</param>
+    /// <param name="transferTimeMinutes">The minimum transfer time in minutes.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
+    /// <param name="stopovers">Whether to include intermediate stops.</param>
+    /// <param name="polylines">Whether to include route geometry.</param>
+    /// <param name="contextToken">
+    ///     An earlier or later search reference. Supply it without an explicit departure time or
+    ///     arrival deadline.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <param name="dbOptions">DB-specific routing and fare options. Requires the DB profile.</param>
+    /// <param name="remarks">Whether to include parsed journey remarks.</param>
+    /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
+    /// <param name="walkingSpeed">The walking speed (<c>slow</c>, <c>normal</c>, or <c>fast</c>) for supporting profiles.</param>
+    /// <param name="accessibility">The accessibility filter (<c>none</c>, <c>partial</c>, or <c>complete</c>).</param>
+    /// <param name="scheduledDays">Whether to include scheduled service dates.</param>
+    /// <param name="bike">Whether to require bicycle carriage.</param>
+    /// <param name="via">An optional parsed intermediate location.</param>
+    /// <param name="startWithWalking">Whether to allow an initial walking leg.</param>
+    /// <param name="tickets">Whether to request fares and ticket offers.</param>
+    /// <param name="subStops">Whether to include sub-stops in parsed locations.</param>
+    /// <param name="entrances">Whether to include entrances in parsed locations.</param>
+    /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
+    /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
+    /// <returns>
+    ///     A task whose result is an object containing <c>journeys</c>, <c>earlierRef</c>, <c>laterRef</c>, and
+    ///     <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits the journey list.
+    /// </returns>
+    /// <exception cref="NotSupportedException">The selected profile does not support arrival-time searches.</exception>
+    /// <exception cref="ArgumentException">
+    ///     A paging token was combined with an explicit time or arrival deadline, or the
+    ///     search options are invalid.
+    /// </exception>
+    /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
+    /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    public Task<JsonNode?> JourneysJsonAsync(JsonObject from, JsonObject to, DateTimeOffset? departure = null,
+        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
+        bool stopovers = false, bool polylines = false, string? contextToken = null,
+        CancellationToken cancellationToken = default,
+        JourneyOptions? dbOptions = null, bool remarks = true,
+        IReadOnlyDictionary<string, bool>? products = null, string walkingSpeed = "normal", string? accessibility = "none",
+        bool scheduledDays = false, bool bike = false, JsonObject? via = null,
+        bool startWithWalking = true, bool tickets = false, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        JsonObject formattedFrom = FormatJourneyLocation(from, nameof(from));
+        JsonObject formattedTo = FormatJourneyLocation(to, nameof(to));
+        JsonObject? formattedVia = via is null ? null : new JsonObject {["loc"] = FormatJourneyLocation(via, nameof(via))};
+
+        return JourneysCoreAsync(formattedFrom, formattedTo, departure, arriveBy, transfers, transferTimeMinutes,
+            results, stopovers, polylines, contextToken, cancellationToken, dbOptions, remarks, products,
+            walkingSpeed, accessibility, scheduledDays, bike, formattedVia, startWithWalking, tickets, subStops, entrances,
+            requestOptions, linesOfStops);
+    }
+
+    /// <summary>Returns the built-in <c>LinesResult</c> model for this operation.</summary>
+    public async Task<LinesResult?> LinesAsync(string query, CancellationToken cancellationToken = default,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await LinesJsonAsync(query, cancellationToken, requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result is JsonArray {Count: 0}
+            ? new LinesResult {Lines = []}
+            : result?.Deserialize<LinesResult>(StructResult.Options);
     }
 
     /// <summary>Searches for lines by name or number.</summary>
@@ -510,7 +703,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> LinesAsync(string query, CancellationToken cancellationToken = default,
+    public async Task<JsonNode?> LinesJsonAsync(string query, CancellationToken cancellationToken = default,
         HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
@@ -521,7 +714,7 @@ public sealed class HafasClient : IDisposable
         }
 
         JsonObject? response =
-            await SendServiceRequestAsync(RequestFormatting.FormatLinesRequest(query), cancellationToken, requestOptions)
+            await SendServiceRequestAsync(RequestFormatting.FormatLinesRequestJson(query), cancellationToken, requestOptions)
                 .ConfigureAwait(false) as JsonObject;
 
         JsonObject? common = response?["common"] as JsonObject;
@@ -536,7 +729,7 @@ public sealed class HafasClient : IDisposable
 
         foreach (JsonObject rawLine in rawLines.OfType<JsonObject>())
         {
-            JsonObject line = Line.Parse(rawLine["line"] as JsonObject, Profile) ?? [];
+            JsonObject line = Line.ParseJson(rawLine["line"] as JsonObject, Profile) ?? [];
             line["id"] = rawLine["lineId"]?.DeepClone();
             line.Remove("fahrtNr");
 
@@ -566,7 +759,7 @@ public sealed class HafasClient : IDisposable
                 foreach (JsonObject trip in trips.OfType<JsonObject>())
                 {
                     ResolveDetailedLocationReferences(trip, locations, false, false, linesOfStops);
-                    JsonObject parsedTrip = TripParser.Parse(trip, LuxonTimezones.For(Profile), locations);
+                    JsonObject parsedTrip = TripParser.ParseJson(trip, LuxonTimezones.For(Profile), locations);
 
                     if (Profile.ProviderName == "bvg")
                     {
@@ -586,7 +779,20 @@ public sealed class HafasClient : IDisposable
             lines.Add(line);
         }
 
-        return new JsonObject { ["lines"] = lines, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["lines"] = lines, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
+    }
+
+    /// <summary>Returns the built-in <c>Stop[]</c> model for this operation.</summary>
+    public async Task<Stop[]?> LocationsAsync(string query, int results = 5, bool fuzzy = true, bool stops = true,
+        bool addresses = true, bool poi = true, CancellationToken cancellationToken = default, bool subStops = true,
+        bool entrances = true, bool linesOfStops = false, HafasRequestOptions? requestOptions = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await LocationsJsonAsync(query, results, fuzzy, stops, addresses, poi, cancellationToken, subStops, entrances,
+                linesOfStops, requestOptions).ConfigureAwait(false);
+
+        return result?.Deserialize<Stop[]>(StructResult.Options);
     }
 
     /// <summary>Searches for stations, addresses, and points of interest by name.</summary>
@@ -605,7 +811,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> LocationsAsync(string query, int results = 5, bool fuzzy = true, bool stops = true,
+    public async Task<JsonNode?> LocationsJsonAsync(string query, int results = 5, bool fuzzy = true, bool stops = true,
         bool addresses = true, bool poi = true, CancellationToken cancellationToken = default,
         bool subStops = true, bool entrances = true, bool linesOfStops = false,
         HafasRequestOptions? requestOptions = null)
@@ -618,7 +824,8 @@ public sealed class HafasClient : IDisposable
         }
 
         JsonNode? response =
-            await SendServiceRequestAsync(RequestFormatting.FormatLocationsRequest(query, results, fuzzy, stops, addresses, poi),
+            await SendServiceRequestAsync(
+                RequestFormatting.FormatLocationsRequestJson(query, results, fuzzy, stops, addresses, poi),
                 cancellationToken, requestOptions).ConfigureAwait(false);
 
         JsonArray? matches = response?["match"]?["locL"] as JsonArray;
@@ -626,10 +833,36 @@ public sealed class HafasClient : IDisposable
         return ParseLocations(matches, response?["common"]?["locL"] as JsonArray, subStops, entrances, linesOfStops);
     }
 
+    /// <summary>Returns the built-in <c>Stop[]</c> model for this operation.</summary>
+    public async Task<Stop[]?> NearbyAsync(double latitude, double longitude, int? distanceMeters = null,
+        int results = 8, CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
+        bool stops = true, bool poi = false, bool subStops = true, bool entrances = true, bool linesOfStops = false,
+        HafasRequestOptions? requestOptions = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await NearbyJsonAsync(latitude, longitude, distanceMeters, results, cancellationToken, products, stops, poi, subStops,
+                entrances, linesOfStops, requestOptions).ConfigureAwait(false);
+
+        return result?.Deserialize<Stop[]>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>Stop[]</c> model for this operation.</summary>
+    public async Task<Stop[]?> NearbyAsync(JsonObject location, int? distanceMeters = null, int results = 8,
+        CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null, bool stops = true,
+        bool poi = false, bool subStops = true, bool entrances = true, bool linesOfStops = false,
+        HafasRequestOptions? requestOptions = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await NearbyJsonAsync(location, distanceMeters, results, cancellationToken, products, stops, poi, subStops, entrances,
+                linesOfStops, requestOptions).ConfigureAwait(false);
+
+        return result?.Deserialize<Stop[]>(StructResult.Options);
+    }
+
     /// <summary>Searches for locations around a geographic point.</summary>
     /// <param name="latitude">The latitude in decimal degrees.</param>
     /// <param name="longitude">The longitude in decimal degrees.</param>
-    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null"/> or zero for no limit.</param>
+    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null" /> or zero for no limit.</param>
     /// <param name="results">The maximum number of results.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
@@ -643,7 +876,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> NearbyAsync(double latitude, double longitude, int? distanceMeters = null, int results = 8,
+    public async Task<JsonNode?> NearbyJsonAsync(double latitude, double longitude, int? distanceMeters = null, int results = 8,
         CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
         bool stops = true, bool poi = false, bool subStops = true, bool entrances = true, bool linesOfStops = false,
         HafasRequestOptions? requestOptions = null)
@@ -668,7 +901,7 @@ public sealed class HafasClient : IDisposable
             throw new ArgumentOutOfRangeException(nameof(results));
         }
 
-        JsonNode? response = await SendServiceRequestAsync(RequestFormatting.FormatNearbyRequest(latitude, longitude,
+        JsonNode? response = await SendServiceRequestAsync(RequestFormatting.FormatNearbyRequestJson(latitude, longitude,
             distanceMeters,
             results, stops, poi, DefaultProductFilter(products)), cancellationToken, requestOptions).ConfigureAwait(false);
 
@@ -705,7 +938,7 @@ public sealed class HafasClient : IDisposable
 
     /// <summary>Searches for locations around a geographic point.</summary>
     /// <param name="location">The parsed location containing numeric <c>latitude</c> and <c>longitude</c>.</param>
-    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null"/> or zero for no limit.</param>
+    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null" /> or zero for no limit.</param>
     /// <param name="results">The maximum number of results.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
@@ -720,7 +953,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> NearbyAsync(JsonObject location, int? distanceMeters = null, int results = 8,
+    public Task<JsonNode?> NearbyJsonAsync(JsonObject location, int? distanceMeters = null, int results = 8,
         CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
         bool stops = true, bool poi = false, bool subStops = true, bool entrances = true, bool linesOfStops = false,
         HafasRequestOptions? requestOptions = null)
@@ -734,8 +967,40 @@ public sealed class HafasClient : IDisposable
             throw new ArgumentException("The location must contain latitude and longitude coordinates.", nameof(location));
         }
 
-        return NearbyAsync(latitude, longitude, distanceMeters, results, cancellationToken, products,
+        return NearbyJsonAsync(latitude, longitude, distanceMeters, results, cancellationToken, products,
             stops, poi, subStops, entrances, linesOfStops, requestOptions);
+    }
+
+    /// <summary>Returns the built-in <c>RadarResult</c> model for this operation.</summary>
+    public async Task<RadarResult?> RadarAsync(double north, double west, double south, double east, DateTimeOffset? when = null,
+        double durationSeconds = 30, int frames = 3, int results = 256, string? journeyId = null,
+        CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null, bool polylines = true,
+        bool subStops = true, bool entrances = true, HafasRequestOptions? requestOptions = null, bool linesOfStops = false,
+        bool remarks = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await RadarJsonAsync(north, west, south, east, when, durationSeconds, frames, results, journeyId, cancellationToken,
+                products, polylines, subStops, entrances, requestOptions, linesOfStops, remarks).ConfigureAwait(false);
+
+        return result is JsonArray {Count: 0}
+            ? new RadarResult {Movements = []}
+            : result?.Deserialize<RadarResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>RadarResult</c> model for this operation.</summary>
+    public async Task<RadarResult?> RadarAsync(JsonObject boundingBox, DateTimeOffset? when = null, double durationSeconds = 30,
+        int frames = 3, int results = 256, string? journeyId = null, CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<string, bool>? products = null, bool polylines = true, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, bool remarks = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await RadarJsonAsync(boundingBox, when, durationSeconds, frames, results, journeyId, cancellationToken, products,
+                polylines, subStops, entrances, requestOptions, linesOfStops, remarks).ConfigureAwait(false);
+
+        return result is JsonArray {Count: 0}
+            ? new RadarResult {Movements = []}
+            : result?.Deserialize<RadarResult>(StructResult.Options);
     }
 
     /// <summary>Queries vehicle movements within a geographic bounding box.</summary>
@@ -743,7 +1008,7 @@ public sealed class HafasClient : IDisposable
     /// <param name="west">The western longitude in decimal degrees.</param>
     /// <param name="south">The southern latitude in decimal degrees.</param>
     /// <param name="east">The eastern longitude in decimal degrees.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationSeconds">The observation window in seconds.</param>
     /// <param name="frames">The number of position frames requested.</param>
     /// <param name="results">The maximum number of results.</param>
@@ -756,12 +1021,15 @@ public sealed class HafasClient : IDisposable
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
     /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
-    /// <returns>A task whose result is an object containing <c>movements</c> and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits movement data.</returns>
+    /// <returns>
+    ///     A task whose result is an object containing <c>movements</c> and <c>realtimeDataUpdatedAt</c>, or an empty
+    ///     array if the provider omits movement data.
+    /// </returns>
     /// <exception cref="NotSupportedException">The selected profile does not support this operation.</exception>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> RadarAsync(double north, double west, double south, double east,
+    public async Task<JsonNode?> RadarJsonAsync(double north, double west, double south, double east,
         DateTimeOffset? when = null, double durationSeconds = 30, int frames = 3, int results = 256,
         string? journeyId = null, CancellationToken cancellationToken = default,
         IReadOnlyDictionary<string, bool>? products = null, bool polylines = true,
@@ -787,7 +1055,7 @@ public sealed class HafasClient : IDisposable
 
         TimeZoneInfo timeZone = LuxonTimezones.For(Profile);
 
-        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatRadarRequest(north, west, south, east,
+        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatRadarRequestJson(north, west, south, east,
                 when ?? DateTimeOffset.Now, durationSeconds, frames, results, timeZone, DefaultProductFilter(products),
                 journeyId),
             cancellationToken, requestOptions, polylines).ConfigureAwait(false) as JsonObject;
@@ -803,17 +1071,20 @@ public sealed class HafasClient : IDisposable
         foreach (JsonObject movement in rawMovements.OfType<JsonObject>())
         {
             ResolveDetailedLocationReferences(movement, locations, subStops, entrances, linesOfStops);
-            JsonObject parsedMovement = Movement.Parse(movement, timeZone, locations, polylines, remarks, linesOfStops);
+            JsonObject parsedMovement = Movement.ParseJson(movement, timeZone, locations, polylines, remarks, linesOfStops);
             MovementParsing.Apply(Profile.ProviderName, parsedMovement);
             movements.Add(parsedMovement);
         }
 
-        return new JsonObject { ["movements"] = movements, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["movements"] = movements, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
     }
 
     /// <summary>Queries vehicle movements within a geographic bounding box.</summary>
-    /// <param name="boundingBox">A JSON object with numeric <c>north</c>, <c>west</c>, <c>south</c>, and <c>east</c> coordinates.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
+    /// <param name="boundingBox">
+    ///     A JSON object with numeric <c>north</c>, <c>west</c>, <c>south</c>, and <c>east</c>
+    ///     coordinates.
+    /// </param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
     /// <param name="durationSeconds">The observation window in seconds.</param>
     /// <param name="frames">The number of position frames requested.</param>
     /// <param name="results">The maximum number of results.</param>
@@ -826,13 +1097,16 @@ public sealed class HafasClient : IDisposable
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
     /// <param name="linesOfStops">Whether to include lines serving parsed stops.</param>
     /// <param name="remarks">Whether to include parsed remarks.</param>
-    /// <returns>A task whose result is an object containing <c>movements</c> and <c>realtimeDataUpdatedAt</c>, or an empty array if the provider omits movement data.</returns>
+    /// <returns>
+    ///     A task whose result is an object containing <c>movements</c> and <c>realtimeDataUpdatedAt</c>, or an empty
+    ///     array if the provider omits movement data.
+    /// </returns>
     /// <exception cref="NotSupportedException">The selected profile does not support this operation.</exception>
     /// <exception cref="ArgumentException">The bounding box is missing coordinates or its opposite edges coincide.</exception>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> RadarAsync(JsonObject boundingBox, DateTimeOffset? when = null,
+    public Task<JsonNode?> RadarJsonAsync(JsonObject boundingBox, DateTimeOffset? when = null,
         double durationSeconds = 30, int frames = 3, int results = 256, string? journeyId = null,
         CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
         bool polylines = true, bool subStops = true, bool entrances = true,
@@ -849,15 +1123,42 @@ public sealed class HafasClient : IDisposable
                 nameof(boundingBox));
         }
 
-        return RadarAsync(north, west, south, east, when, durationSeconds, frames, results,
+        return RadarJsonAsync(north, west, south, east, when, durationSeconds, frames, results,
             journeyId, cancellationToken, products, polylines, subStops, entrances, requestOptions,
             linesOfStops, remarks);
     }
 
+    /// <summary>Returns the built-in <c>ReachableResult</c> model for this operation.</summary>
+    public async Task<ReachableResult?> ReachableFromAsync(string stationId, DateTimeOffset? when = null,
+        int? maxDurationMinutes = 20,
+        int maxTransfers = 5, CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
+        bool subStops = true, bool entrances = true, bool polylines = false, HafasRequestOptions? requestOptions = null,
+        bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await ReachableFromJsonAsync(stationId, when, maxDurationMinutes, maxTransfers, cancellationToken, products, subStops,
+                entrances, polylines, requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result?.Deserialize<ReachableResult>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>ReachableResult</c> model for this operation.</summary>
+    public async Task<ReachableResult?> ReachableFromAsync(JsonObject address, DateTimeOffset? when = null,
+        int? maxDurationMinutes = 20, int maxTransfers = 5, CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true, bool polylines = false,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await ReachableFromJsonAsync(address, when, maxDurationMinutes, maxTransfers, cancellationToken, products, subStops,
+                entrances, polylines, requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result?.Deserialize<ReachableResult>(StructResult.Options);
+    }
+
     /// <summary>Searches for stops reachable from the starting location.</summary>
     /// <param name="stationId">The provider's station or stop ID.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
-    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null"/> for no limit.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
+    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null" /> for no limit.</param>
     /// <param name="maxTransfers">The maximum number of transfers.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
@@ -871,7 +1172,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> ReachableFromAsync(string stationId, DateTimeOffset? when = null,
+    public Task<JsonNode?> ReachableFromJsonAsync(string stationId, DateTimeOffset? when = null,
         int? maxDurationMinutes = 20, int maxTransfers = 5, CancellationToken cancellationToken = default,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
         bool polylines = false, HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
@@ -884,14 +1185,14 @@ public sealed class HafasClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(stationId);
         ValidateStationId(stationId, nameof(stationId));
 
-        return ReachableFromCoreAsync(Station.Format(stationId), when, maxDurationMinutes, maxTransfers,
+        return ReachableFromCoreAsync(Station.FormatJson(stationId), when, maxDurationMinutes, maxTransfers,
             cancellationToken, products, subStops, entrances, polylines, requestOptions, linesOfStops);
     }
 
     /// <summary>Searches for stops reachable from the starting location.</summary>
     /// <param name="address">The parsed starting station, stop, address, or point of interest.</param>
-    /// <param name="when">The query time, or <see langword="null"/> to use the current time.</param>
-    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null"/> for no limit.</param>
+    /// <param name="when">The query time, or <see langword="null" /> to use the current time.</param>
+    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null" /> for no limit.</param>
     /// <param name="maxTransfers">The maximum number of transfers.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
@@ -905,7 +1206,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> ReachableFromAsync(JsonObject address, DateTimeOffset? when = null,
+    public Task<JsonNode?> ReachableFromJsonAsync(JsonObject address, DateTimeOffset? when = null,
         int? maxDurationMinutes = 20, int maxTransfers = 5, CancellationToken cancellationToken = default,
         IReadOnlyDictionary<string, bool>? products = null, bool subStops = true, bool entrances = true,
         bool polylines = false, HafasRequestOptions? requestOptions = null, bool linesOfStops = false)
@@ -919,6 +1220,19 @@ public sealed class HafasClient : IDisposable
 
         return ReachableFromCoreAsync(FormatJourneyLocation(address, nameof(address)), when, maxDurationMinutes,
             maxTransfers, cancellationToken, products, subStops, entrances, polylines, requestOptions, linesOfStops);
+    }
+
+    /// <summary>Returns the built-in <c>JourneyResult</c> model for this operation.</summary>
+    public async Task<JourneyResult?> RefreshJourneyAsync(string contextToken, bool stopovers = false, bool polylines = false,
+        bool tickets = false, CancellationToken cancellationToken = default, JourneyOptions? dbOptions = null,
+        bool remarks = true, bool scheduledDays = false, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await RefreshJourneyJsonAsync(contextToken, stopovers, polylines, tickets, cancellationToken, dbOptions, remarks,
+                scheduledDays, subStops, entrances, requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result?.Deserialize<JourneyResult>(StructResult.Options);
     }
 
     /// <summary>Reconstructs a previously returned journey using its refresh token.</summary>
@@ -939,7 +1253,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> RefreshJourneyAsync(string contextToken, bool stopovers = false, bool polylines = false,
+    public async Task<JsonNode?> RefreshJourneyJsonAsync(string contextToken, bool stopovers = false, bool polylines = false,
         bool tickets = false, CancellationToken cancellationToken = default,
         JourneyOptions? dbOptions = null, bool remarks = true, bool scheduledDays = false,
         bool subStops = true, bool entrances = true, HafasRequestOptions? requestOptions = null,
@@ -952,7 +1266,7 @@ public sealed class HafasClient : IDisposable
 
         ArgumentException.ThrowIfNullOrWhiteSpace(contextToken);
 
-        JsonObject request = RequestFormatting.FormatRefreshJourneyRequest(contextToken, stopovers,
+        JsonObject request = RequestFormatting.FormatRefreshJourneyRequestJson(contextToken, stopovers,
             polylines, tickets || dbOptions?.Tickets == true, Profile.RefreshJourneyUseOutReconL);
 
         if (dbOptions is not null && !Profile.IsDbProfile)
@@ -966,7 +1280,7 @@ public sealed class HafasClient : IDisposable
 
             if (tickets)
             {
-                dbOptions = dbOptions with { Tickets = true };
+                dbOptions = dbOptions with {Tickets = true};
             }
 
             JourneyRequestFormatting.Apply(request, dbOptions, true);
@@ -993,10 +1307,23 @@ public sealed class HafasClient : IDisposable
         };
     }
 
+    /// <summary>Returns the built-in <c>RemarksResult</c> model for this operation.</summary>
+    public async Task<RemarksResult?> RemarksAsync(DateTimeOffset? from = null, DateTimeOffset? to = null, int? results = 100,
+        bool polylines = false, CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<string, bool>? products = null, HafasRequestOptions? requestOptions = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await RemarksJsonAsync(from, to, results, polylines, cancellationToken, products, requestOptions)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<RemarksResult>(StructResult.Options);
+    }
+
     /// <summary>Searches for service notices and disruption messages.</summary>
     /// <param name="from">The start of the search window, or the current time if omitted.</param>
     /// <param name="to">The end of the search window, if supplied.</param>
-    /// <param name="results">The maximum number of results, or <see langword="null"/> to omit the limit.</param>
+    /// <param name="results">The maximum number of results, or <see langword="null" /> to omit the limit.</param>
     /// <param name="polylines">Whether to include route geometry.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="products">Product overrides keyed by product ID. Omitted entries use the profile defaults.</param>
@@ -1006,7 +1333,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> RemarksAsync(DateTimeOffset? from = null, DateTimeOffset? to = null, int? results = 100,
+    public async Task<JsonNode?> RemarksJsonAsync(DateTimeOffset? from = null, DateTimeOffset? to = null, int? results = 100,
         bool polylines = false, CancellationToken cancellationToken = default,
         IReadOnlyDictionary<string, bool>? products = null, HafasRequestOptions? requestOptions = null)
     {
@@ -1017,7 +1344,8 @@ public sealed class HafasClient : IDisposable
 
         TimeZoneInfo timeZone = LuxonTimezones.For(Profile);
 
-        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatRemarksRequest(from ?? DateTimeOffset.Now,
+        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatRemarksRequestJson(
+                from ?? DateTimeOffset.Now,
                 to,
                 results, polylines, timeZone, products is null ? null : DefaultProductFilter(products),
                 Profile.RemarksGetPolyline),
@@ -1029,11 +1357,22 @@ public sealed class HafasClient : IDisposable
         {
             foreach (JsonObject remark in rawRemarks.OfType<JsonObject>())
             {
-                remarks.Add(Warning.Parse(remark, Profile, response));
+                remarks.Add(Warning.ParseJson(remark, Profile, response));
             }
         }
 
-        return new JsonObject { ["remarks"] = remarks, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["remarks"] = remarks, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
+    }
+
+    /// <summary>Returns the built-in <c>ServiceResponse</c> model for this operation.</summary>
+    public async Task<ServiceResponse?> SendAsync(string method, JsonObject request, bool includePolylineEncoding = false,
+        CancellationToken cancellationToken = default, HafasRequestOptions? requestOptions = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? payload = await SendJsonAsync(method, request, includePolylineEncoding, cancellationToken, requestOptions)
+            .ConfigureAwait(false);
+
+        return payload is null ? null : new ServiceResponse(payload.Deserialize<JsonElement>());
     }
 
     /// <summary>Sends an mgate service request to the selected mgate endpoint.</summary>
@@ -1042,39 +1381,55 @@ public sealed class HafasClient : IDisposable
     /// <param name="includePolylineEncoding">Whether to request the <c>GPA</c> polyline encoding.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
-    /// <returns>A task whose result is the <c>res</c> payload of the first service result, with shared references resolved, or <see langword="null"/> if it has no payload.</returns>
+    /// <returns>
+    ///     A task whose result is the <c>res</c> payload of the first service result, with shared references resolved, or
+    ///     <see langword="null" /> if it has no payload.
+    /// </returns>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> SendAsync(string method, JsonObject request, bool includePolylineEncoding = false,
+    public async Task<JsonNode?> SendJsonAsync(string method, JsonObject request, bool includePolylineEncoding = false,
         CancellationToken cancellationToken = default, HafasRequestOptions? requestOptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
         ArgumentNullException.ThrowIfNull(request);
-        JsonObject serviceRequest = new() { ["meth"] = method, ["req"] = request };
+        JsonObject serviceRequest = new() {["meth"] = method, ["req"] = request};
 
         if (includePolylineEncoding)
         {
-            serviceRequest["cfg"] = new JsonObject { ["polyEnc"] = "GPA" };
+            serviceRequest["cfg"] = new JsonObject {["polyEnc"] = "GPA"};
         }
 
         return await SendServiceRequestAsync(serviceRequest, cancellationToken, requestOptions, includePolylineEncoding)
             .ConfigureAwait(false);
     }
 
+    /// <summary>Returns the built-in <c>ServerInfo</c> model for this operation.</summary>
+    public async Task<ServerInfo?> ServerInfoAsync(bool versionInfo = true, CancellationToken cancellationToken = default,
+        HafasRequestOptions? requestOptions = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await ServerInfoJsonAsync(versionInfo, cancellationToken, requestOptions).ConfigureAwait(false);
+
+        return result?.Deserialize<ServerInfo>(StructResult.Options);
+    }
+
     /// <summary>Retrieves timetable coverage and server information.</summary>
     /// <param name="versionInfo">Whether to request HCI version information.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <param name="requestOptions">Overrides and transformation hooks for this request.</param>
-    /// <returns>A task whose result is an object containing <c>hciVersion</c>, <c>timetableStart</c>, <c>timetableEnd</c>, <c>serverTime</c>, and <c>realtimeDataUpdatedAt</c>.</returns>
+    /// <returns>
+    ///     A task whose result is an object containing <c>hciVersion</c>, <c>timetableStart</c>, <c>timetableEnd</c>,
+    ///     <c>serverTime</c>, and <c>realtimeDataUpdatedAt</c>.
+    /// </returns>
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> ServerInfoAsync(bool versionInfo = true, CancellationToken cancellationToken = default,
+    public async Task<JsonNode?> ServerInfoJsonAsync(bool versionInfo = true, CancellationToken cancellationToken = default,
         HafasRequestOptions? requestOptions = null)
     {
         JsonObject? response =
-            await SendAsync("ServerInfo", new() { ["getVersionInfo"] = versionInfo }, false, cancellationToken, requestOptions)
+            await SendJsonAsync("ServerInfo", new() {["getVersionInfo"] = versionInfo}, false, cancellationToken, requestOptions)
                 .ConfigureAwait(false) as JsonObject;
 
         string? serverTime = null;
@@ -1095,6 +1450,29 @@ public sealed class HafasClient : IDisposable
         };
     }
 
+    /// <summary>Returns the built-in <c>Stop</c> model for this operation.</summary>
+    public async Task<Stop?> StopAsync(string stopId, CancellationToken cancellationToken = default, bool subStops = true,
+        bool entrances = true, bool linesOfStops = false, HafasRequestOptions? requestOptions = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await StopJsonAsync(stopId, cancellationToken, subStops, entrances, linesOfStops, requestOptions)
+                .ConfigureAwait(false);
+
+        return result?.Deserialize<Stop>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in <c>Stop</c> model for this operation.</summary>
+    public async Task<Stop?> StopAsync(JsonObject stop, CancellationToken cancellationToken = default, bool subStops = true,
+        bool entrances = true, bool linesOfStops = false, HafasRequestOptions? requestOptions = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await StopJsonAsync(stop, cancellationToken, subStops, entrances, linesOfStops, requestOptions).ConfigureAwait(false);
+
+        return result?.Deserialize<Stop>(StructResult.Options);
+    }
+
     /// <summary>Fetches details for a station or stop.</summary>
     /// <param name="stopId">The provider's station or stop ID.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
@@ -1106,7 +1484,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> StopAsync(string stopId, CancellationToken cancellationToken = default,
+    public async Task<JsonNode?> StopJsonAsync(string stopId, CancellationToken cancellationToken = default,
         bool subStops = true, bool entrances = true, bool linesOfStops = false,
         HafasRequestOptions? requestOptions = null)
     {
@@ -1114,7 +1492,7 @@ public sealed class HafasClient : IDisposable
         ValidateStationId(stopId, nameof(stopId));
 
         JsonNode? response =
-            await SendServiceRequestAsync(RequestFormatting.FormatStopRequest(stopId), cancellationToken, requestOptions)
+            await SendServiceRequestAsync(RequestFormatting.FormatStopRequestJson(stopId), cancellationToken, requestOptions)
                 .ConfigureAwait(false);
 
         JsonObject? location = response?["locL"]?[0] as JsonObject;
@@ -1138,7 +1516,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public Task<JsonNode?> StopAsync(JsonObject stop, CancellationToken cancellationToken = default,
+    public Task<JsonNode?> StopJsonAsync(JsonObject stop, CancellationToken cancellationToken = default,
         bool subStops = true, bool entrances = true, bool linesOfStops = false,
         HafasRequestOptions? requestOptions = null)
     {
@@ -1152,7 +1530,20 @@ public sealed class HafasClient : IDisposable
         string? stopId = stop["id"]?.ToString();
         ArgumentException.ThrowIfNullOrWhiteSpace(stopId, nameof(stop));
 
-        return StopAsync(stopId, cancellationToken, subStops, entrances, linesOfStops, requestOptions);
+        return StopJsonAsync(stopId, cancellationToken, subStops, entrances, linesOfStops, requestOptions);
+    }
+
+    /// <summary>Returns the built-in <c>TripResult</c> model for this operation.</summary>
+    public async Task<TripResult?> TripAsync(string journeyId, bool polyline = false,
+        CancellationToken cancellationToken = default,
+        bool scheduledDays = false, bool stopovers = true, bool remarks = true, bool subStops = true, bool entrances = true,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await TripJsonAsync(journeyId, polyline, cancellationToken, scheduledDays, stopovers, remarks, subStops, entrances,
+                requestOptions, linesOfStops).ConfigureAwait(false);
+
+        return result?.Deserialize<TripResult>(StructResult.Options);
     }
 
     /// <summary>Fetches the details of a single vehicle trip.</summary>
@@ -1171,7 +1562,8 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> TripAsync(string journeyId, bool polyline = false, CancellationToken cancellationToken = default,
+    public async Task<JsonNode?> TripJsonAsync(string journeyId, bool polyline = false,
+        CancellationToken cancellationToken = default,
         bool scheduledDays = false, bool stopovers = true, bool remarks = true,
         bool subStops = true, bool entrances = true, HafasRequestOptions? requestOptions = null,
         bool linesOfStops = false)
@@ -1183,7 +1575,7 @@ public sealed class HafasClient : IDisposable
 
         ArgumentException.ThrowIfNullOrWhiteSpace(journeyId);
 
-        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatTripRequest(journeyId, polyline),
+        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatTripRequestJson(journeyId, polyline),
             cancellationToken,
             requestOptions, polyline).ConfigureAwait(false) as JsonObject;
 
@@ -1197,7 +1589,7 @@ public sealed class HafasClient : IDisposable
 
         JsonObject? trip = rawTrip is null
             ? null
-            : TripParser.Parse(rawTrip, LuxonTimezones.For(Profile),
+            : TripParser.ParseJson(rawTrip, LuxonTimezones.For(Profile),
                 tripLocations, scheduledDays, response?["fpB"]?.ToString(), response?["fpE"]?.ToString(), stopovers, remarks);
 
         if (trip is not null && Profile.ProviderName == "bvg")
@@ -1205,7 +1597,23 @@ public sealed class HafasClient : IDisposable
             Parsing.ApplyTripHooks(trip);
         }
 
-        return new JsonObject { ["trip"] = trip, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["trip"] = trip, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
+    }
+
+    /// <summary>Returns the built-in <c>TripsResult</c> model for this operation.</summary>
+    public async Task<TripsResult?> TripsByNameAsync(string lineNameOrTripNumber = "*", bool onlyCurrentlyRunning = true,
+        CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
+        bool scheduledDays = false, DateTimeOffset? when = null, DateTimeOffset? fromWhen = null,
+        DateTimeOffset? untilWhen = null, string? currentlyStoppingAt = null, string? lineName = null,
+        IReadOnlyList<string>? operatorNames = null, JsonArray? additionalFilters = null,
+        HafasRequestOptions? requestOptions = null, bool linesOfStops = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonNode? result =
+            await TripsByNameJsonAsync(lineNameOrTripNumber, onlyCurrentlyRunning, cancellationToken, products, scheduledDays,
+                when, fromWhen, untilWhen, currentlyStoppingAt, lineName, operatorNames, additionalFilters, requestOptions,
+                linesOfStops).ConfigureAwait(false);
+
+        return result?.Deserialize<TripsResult>(StructResult.Options);
     }
 
     /// <summary>Searches for trips by line name or trip number.</summary>
@@ -1227,7 +1635,7 @@ public sealed class HafasClient : IDisposable
     /// <exception cref="HafasException">The HAFAS service reported an error or returned an unsupported response.</exception>
     /// <exception cref="HttpRequestException">The HTTP request failed.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    public async Task<JsonNode?> TripsByNameAsync(string lineNameOrTripNumber = "*", bool onlyCurrentlyRunning = true,
+    public async Task<JsonNode?> TripsByNameJsonAsync(string lineNameOrTripNumber = "*", bool onlyCurrentlyRunning = true,
         CancellationToken cancellationToken = default, IReadOnlyDictionary<string, bool>? products = null,
         bool scheduledDays = false, DateTimeOffset? when = null, DateTimeOffset? fromWhen = null,
         DateTimeOffset? untilWhen = null, string? currentlyStoppingAt = null, string? lineName = null,
@@ -1252,7 +1660,7 @@ public sealed class HafasClient : IDisposable
                 nameof(operatorNames));
         }
 
-        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatJourneyMatchRequest(lineNameOrTripNumber,
+        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatJourneyMatchRequestJson(lineNameOrTripNumber,
                 onlyCurrentlyRunning, DefaultProductFilter(products), when, fromWhen, untilWhen,
                 currentlyStoppingAt, lineName, operatorNames, additionalFilters, LuxonTimezones.For(Profile)), cancellationToken,
             requestOptions).ConfigureAwait(false) as JsonObject;
@@ -1266,7 +1674,7 @@ public sealed class HafasClient : IDisposable
                 JsonArray? locationTable = response["common"]?["locL"] as JsonArray;
                 ResolveDetailedLocationReferences(rawTrip, locationTable, false, false, linesOfStops);
 
-                JsonObject trip = TripParser.Parse(rawTrip, LuxonTimezones.For(Profile), locationTable, scheduledDays,
+                JsonObject trip = TripParser.ParseJson(rawTrip, LuxonTimezones.For(Profile), locationTable, scheduledDays,
                     response["fpB"]?.ToString(), response["fpE"]?.ToString());
 
                 if (Profile.ProviderName == "bvg")
@@ -1278,7 +1686,7 @@ public sealed class HafasClient : IDisposable
             }
         }
 
-        return new JsonObject { ["trips"] = trips, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {["trips"] = trips, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
     }
 
     private static void AddLocationIds(JsonObject location, JsonObject raw)
@@ -1571,16 +1979,16 @@ public sealed class HafasClient : IDisposable
             query.Add("mac=" + Uri.EscapeDataString(Convert.ToHexStringLower(MD5.HashData(input))));
         }
 
-        UriBuilder builder = new(endpoint) { Query = string.Join("&", query) };
+        UriBuilder builder = new(endpoint) {Query = string.Join("&", query)};
 
         return builder.Uri;
     }
 
     private JsonArray DefaultProductFilter(IReadOnlyDictionary<string, bool>? selection = null)
     {
-        return Profile.Products.Count == 0
+        return Profile.Products.Length == 0
             ? []
-            : new JsonArray(RequestFormatting.FormatProductsFilter(Profile, selection));
+            : new JsonArray(RequestFormatting.FormatProductsFilterJson(Profile, selection));
     }
 
     private JsonObject FormatJourneyLocation(JsonObject location, string parameterName)
@@ -1594,7 +2002,7 @@ public sealed class HafasClient : IDisposable
             ValidateStationId(stationId, parameterName);
         }
 
-        return Location.Format(location);
+        return Location.FormatJson(location);
     }
 
     private string GetRequestUserAgent()
@@ -1675,7 +2083,7 @@ public sealed class HafasClient : IDisposable
         }
 
         JsonArray journeyFilters = DefaultProductFilter(products);
-        JsonObject? accessibilityFilter = Filters.Accessibility(accessibility ?? "");
+        JsonObject? accessibilityFilter = Filters.AccessibilityJson(accessibility ?? "");
 
         if (accessibilityFilter is not null)
         {
@@ -1687,7 +2095,8 @@ public sealed class HafasClient : IDisposable
             journeyFilters.Add(Filters.Bike);
         }
 
-        JsonObject request = RequestFormatting.FormatTripSearchRequest(fromLocation, toLocation, departure ?? DateTimeOffset.Now,
+        JsonObject request = RequestFormatting.FormatTripSearchRequestJson(fromLocation, toLocation,
+            departure ?? DateTimeOffset.Now,
             arriveBy, transfers, transferTimeMinutes, results, contextToken, stopovers, polylines,
             journeyFilters, Profile.JourneysOutFrwd, Profile.JourneysWalkingSpeed ? walkingSpeed : null,
             viaLocation, startWithWalking, tickets || dbOptions?.Tickets == true, LuxonTimezones.For(Profile));
@@ -1703,7 +2112,7 @@ public sealed class HafasClient : IDisposable
 
             if (tickets)
             {
-                dbOptions = dbOptions with { Tickets = true };
+                dbOptions = dbOptions with {Tickets = true};
             }
 
             JourneyRequestFormatting.Apply(request, dbOptions);
@@ -1744,7 +2153,7 @@ public sealed class HafasClient : IDisposable
     {
         ResolveDetailedLocationReferences(raw, locations, subStops, entrances, linesOfStops);
 
-        JsonObject parsed = Journey.Parse(raw, LuxonTimezones.For(Profile), locations, stopovers,
+        JsonObject parsed = Journey.ParseJson(raw, LuxonTimezones.For(Profile), locations, stopovers,
             Profile.IsDbProfile, firstClass, loadFactors, remarks, timetableStart, timetableEnd, scheduledDays);
 
         if (Profile.IsDbProfile && dbOptions is not null)
@@ -1781,7 +2190,7 @@ public sealed class HafasClient : IDisposable
             return null;
         }
 
-        JsonObject parsed = LocationParser.Parse(raw, Profile);
+        JsonObject parsed = LocationParser.ParseJson(raw, Profile);
 
         if (Profile.IsDbProfile)
         {
@@ -1800,7 +2209,7 @@ public sealed class HafasClient : IDisposable
 
         if (Profile.ProviderName == "oebb")
         {
-            parsed = P.Oebb.Parsing.FixWeirdPoi(parsed);
+            parsed = P.Oebb.Parsing.FixWeirdPoiJson(parsed);
         }
 
         if (raw["type"]?.ToString() != "S" || parsed["type"]?.ToString() is not ("station" or "stop"))
@@ -1936,7 +2345,7 @@ public sealed class HafasClient : IDisposable
     {
         TimeZoneInfo timeZone = LuxonTimezones.For(Profile);
 
-        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatReachableFromRequest(location,
+        JsonObject? response = await SendServiceRequestAsync(RequestFormatting.FormatReachableFromRequestJson(location,
                 when ?? DateTimeOffset.Now,
                 maxDurationMinutes, maxTransfers, timeZone, DefaultProductFilter(products)), cancellationToken,
             requestOptions, polylines).ConfigureAwait(false) as JsonObject;
@@ -1973,10 +2382,10 @@ public sealed class HafasClient : IDisposable
 
         foreach ((int duration, JsonArray stations) in groups)
         {
-            reachable.Add(new JsonObject { ["duration"] = duration, ["stations"] = stations });
+            reachable.Add(new JsonObject {["duration"] = duration, ["stations"] = stations});
         }
 
-        return new JsonObject { ["reachable"] = reachable, ["realtimeDataUpdatedAt"] = Timestamp(response["planrtTS"]) };
+        return new JsonObject {["reachable"] = reachable, ["realtimeDataUpdatedAt"] = Timestamp(response["planrtTS"])};
     }
 
     private void ResolveDetailedLocationLists(JsonObject parent, JsonArray? locations, bool subStops,
@@ -1987,7 +2396,7 @@ public sealed class HafasClient : IDisposable
             return;
         }
 
-        foreach ((string indexKey, string locationKey) in new[] { ("fLocX", "fromLocations"), ("tLocX", "toLocations") })
+        foreach ((string indexKey, string locationKey) in new[] {("fLocX", "fromLocations"), ("tLocX", "toLocations")})
         {
             if (parent[indexKey] is not JsonArray indexes)
             {
@@ -2065,10 +2474,10 @@ public sealed class HafasClient : IDisposable
         }
 
         if (item["line"] is null && item["prodX"] is JsonValue lineIndexValue &&
-            lineIndexValue.TryGetValue<int>(out int lineIndex) &&
+            lineIndexValue.TryGetValue(out int lineIndex) &&
             products is not null && lineIndex >= 0 && lineIndex < products.Count && products[lineIndex] is JsonObject rawLine)
         {
-            item["line"] = Line.Parse(rawLine, Profile);
+            item["line"] = Line.ParseJson(rawLine, Profile);
         }
 
         if (item["prodL"] is JsonArray productList && productList.OfType<JsonObject>().FirstOrDefault() is { } primaryProduct &&
@@ -2175,11 +2584,11 @@ public sealed class HafasClient : IDisposable
 
         string text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         JsonNode root = JsonNode.Parse(text) ?? throw new HafasException("HAFAS returned an empty response.");
-        JsonNode? serviceResult = Request.ParseResponse(root);
+        JsonNode? serviceResult = Request.ParseResponseJson(root);
 
         if (serviceResult is JsonObject resultObject)
         {
-            _ = Common.Parse(resultObject, Profile, includePolylines);
+            _ = Common.ParseJson(resultObject, Profile, includePolylines);
         }
 
         return serviceResult;
@@ -2205,7 +2614,7 @@ public sealed class HafasClient : IDisposable
 
         TimeZoneInfo timeZone = LuxonTimezones.For(Profile);
 
-        JsonNode? response = await SendServiceRequestAsync(RequestFormatting.FormatStationBoardRequest(stationId, type,
+        JsonNode? response = await SendServiceRequestAsync(RequestFormatting.FormatStationBoardRequestJson(stationId, type,
                 when ?? DateTimeOffset.Now,
                 duration, results, DefaultProductFilter(products), timeZone, lineId, directionId, includeRelatedStations,
                 Profile.DeparturesGetPasslist, Profile.DeparturesStbFltrEquiv, stopovers), cancellationToken, requestOptions)
@@ -2227,8 +2636,8 @@ public sealed class HafasClient : IDisposable
                 }
 
                 JsonObject parsedItem = type == "DEP"
-                    ? Departure.Parse(item, timeZone, remarks, stopovers, parsedLocations, subStops, entrances, linesOfStops)
-                    : Arrival.Parse(item, timeZone, remarks, stopovers, parsedLocations, subStops, entrances, linesOfStops);
+                    ? Departure.ParseJson(item, timeZone, remarks, stopovers, parsedLocations, subStops, entrances, linesOfStops)
+                    : Arrival.ParseJson(item, timeZone, remarks, stopovers, parsedLocations, subStops, entrances, linesOfStops);
 
                 if (Profile.IsDbProfile && response?["common"]?["tcocL"] is JsonArray loadFactors)
                 {
@@ -2272,7 +2681,7 @@ public sealed class HafasClient : IDisposable
             sortedItems.Add(item.Value.DeepClone());
         }
 
-        return new JsonObject { [propertyName] = sortedItems, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"]) };
+        return new JsonObject {[propertyName] = sortedItems, ["realtimeDataUpdatedAt"] = Timestamp(response?["planrtTS"])};
     }
 
     private void ValidateStationId(string stationId, string parameterName)

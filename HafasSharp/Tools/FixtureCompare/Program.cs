@@ -35,7 +35,7 @@ if (profileName == "bvg-arrivals")
     using var httpClient = new HttpClient(new FixtureHttpMessageHandler(serviceResponse.ToJsonString()));
     using var client = new global::HafasSharp.HafasClient(
         ProviderProfiles.Create("bvg"), "hafas-client fixture compare", httpClient);
-    var parsedBoard = await client.ArrivalsAsync("900110004",
+    var parsedBoard = await client.ArrivalsJsonAsync("900110004",
         when: new DateTimeOffset(2021, 10, 28, 10, 35, 0, TimeSpan.FromHours(2)),
         durationMinutes: 10, remarks: true, includeRelatedStations: true, stopovers: true,
         products: new Dictionary<string, bool>(), linesOfStops: true).ConfigureAwait(false);
@@ -51,7 +51,7 @@ HafasProfile profile = profileName switch
     "db-netz-test" => CreateDbNetzTestProfile(),
     _ => ProviderProfiles.Create(profileName)
 };
-var parsedCommon = Common.Parse(response, profile);
+var parsedCommon = Common.ParseJson(response, profile);
 
 var remarks = new JsonArray();
 
@@ -59,7 +59,7 @@ if (response["msgL"] is JsonArray rawRemarks)
 {
     foreach (var rawRemark in rawRemarks.OfType<JsonObject>())
     {
-        remarks.Add(Warning.Parse(rawRemark, profile, response));
+        remarks.Add(Warning.ParseJson(rawRemark, profile, response));
     }
 }
 else if (parsedCommon["warnings"] is JsonArray commonWarnings)

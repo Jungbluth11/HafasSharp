@@ -4,5 +4,5 @@ namespace HafasSharp.P.Svv;
 public static class Products
 {
     /// <summary>Gets the product definitions for <c>svv</c>.</summary>
-    public static IReadOnlyList<HafasProduct> All => ProviderProfiles.Create("svv").Products;
+    public static HafasProduct[] All => ProviderProfiles.Create("svv").Products;
 }

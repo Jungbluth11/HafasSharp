@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Format;
 
@@ -23,6 +25,20 @@ public static class RequestFormatting
         return TimeZoneInfo.ConvertTime(value, timeZone ?? TimeZoneInfo.Utc).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatJourneyMatchRequest(string lineNameOrTripNumber, bool onlyCurrentlyRunning = true,
+        JsonArray? journeyFilters = null, DateTimeOffset? when = null, DateTimeOffset? fromWhen = null,
+        DateTimeOffset? untilWhen = null, string? currentlyStoppingAt = null, string? lineName = null,
+        IReadOnlyList<string>? operatorNames = null, JsonArray? additionalFilters = null, TimeZoneInfo? timeZone = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatJourneyMatchRequestJson(lineNameOrTripNumber, onlyCurrentlyRunning, journeyFilters, when, fromWhen, untilWhen,
+                currentlyStoppingAt, lineName, operatorNames, additionalFilters, timeZone);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>JourneyMatch</c> service request.</summary>
     /// <param name="lineNameOrTripNumber">The line name or trip number to match, or <c>*</c> for any trip.</param>
     /// <param name="onlyCurrentlyRunning">Whether to restrict results to trips that are currently running.</param>
@@ -36,7 +52,7 @@ public static class RequestFormatting
     /// <param name="additionalFilters">Additional mgate journey filter objects.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <returns>The <c>JourneyMatch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatJourneyMatchRequest(string lineNameOrTripNumber, bool onlyCurrentlyRunning = true,
+    public static JsonObject FormatJourneyMatchRequestJson(string lineNameOrTripNumber, bool onlyCurrentlyRunning = true,
         JsonArray? journeyFilters = null, DateTimeOffset? when = null, DateTimeOffset? fromWhen = null,
         DateTimeOffset? untilWhen = null, string? currentlyStoppingAt = null, string? lineName = null,
         IReadOnlyList<string>? operatorNames = null, JsonArray? additionalFilters = null, TimeZoneInfo? timeZone = null)
@@ -75,6 +91,19 @@ public static class RequestFormatting
         return new() {["cfg"] = new JsonObject {["polyEnc"] = "GPA"}, ["meth"] = "JourneyMatch", ["req"] = request};
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatJourneysFromTripRequest(string tripId, string previousStopId,
+        DateTimeOffset departureAtPreviousStop, string destinationId, int transferTimeMinutes = 0, bool stopovers = false,
+        bool tickets = false, bool polylines = false, TimeZoneInfo? timeZone = null, JsonArray? journeyFilters = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatJourneysFromTripRequestJson(tripId, previousStopId, departureAtPreviousStop, destinationId, transferTimeMinutes,
+                stopovers, tickets, polylines, timeZone, journeyFilters);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>SearchOnTrip</c> service request.</summary>
     /// <param name="tripId">The existing trip's provider ID.</param>
     /// <param name="previousStopId">The ID of a stop already passed on the trip.</param>
@@ -87,7 +116,7 @@ public static class RequestFormatting
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <param name="journeyFilters">Optional mgate journey filters.</param>
     /// <returns>The <c>SearchOnTrip</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatJourneysFromTripRequest(string tripId, string previousStopId,
+    public static JsonObject FormatJourneysFromTripRequestJson(string tripId, string previousStopId,
         DateTimeOffset departureAtPreviousStop, string destinationId, int transferTimeMinutes = 0,
         bool stopovers = false, bool tickets = false, bool polylines = false,
         TimeZoneInfo? timeZone = null, JsonArray? journeyFilters = null)
@@ -103,12 +132,12 @@ public static class RequestFormatting
                 ["locData"] =
                     new JsonObject
                     {
-                        ["loc"] = Station.Format(previousStopId),
+                        ["loc"] = Station.FormatJson(previousStopId),
                         ["type"] = "DEP",
                         ["date"] = FormatDate(departureAtPreviousStop, timeZone),
                         ["time"] = FormatTime(departureAtPreviousStop, timeZone)
                     },
-                ["arrLocL"] = new JsonArray(Station.Format(destinationId)),
+                ["arrLocL"] = new JsonArray(Station.FormatJson(destinationId)),
                 ["jnyFltrL"] = journeyFilters?.DeepClone() ?? new JsonArray(),
                 ["getPasslist"] = stopovers,
                 ["getPolyline"] = polylines,
@@ -118,20 +147,28 @@ public static class RequestFormatting
         };
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatLinesRequest(string query, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatLinesRequestJson(query);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>LineMatch</c> service request.</summary>
     /// <param name="query">The search text.</param>
     /// <returns>The <c>LineMatch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatLinesRequest(string query)
+    public static JsonObject FormatLinesRequestJson(string query)
     {
         return new() {["meth"] = "LineMatch", ["req"] = new JsonObject {["input"] = query}};
     }
 
-    /// <summary>Formats a station ID as an mgate station location.</summary>
-    /// <param name="id">The provider's location identifier.</param>
-    /// <returns>The formatted mgate station.</returns>
-    public static JsonObject FormatLocation(string id)
+    /// <summary>Returns the built-in RequestLocation model for this operation.</summary>
+    public static RequestLocation FormatLocation(string id, ResultFormat format = ResultFormat.Struct)
     {
-        return Station.Format(id);
+        JsonObject result = FormatLocationJson(id);
+
+        return result.Deserialize<RequestLocation>(StructResult.Options);
     }
 
     /// <summary>Encodes location types as <c>ALL</c> or a combination of <c>S</c>, <c>A</c>, and <c>P</c>.</summary>
@@ -146,6 +183,23 @@ public static class RequestFormatting
             : string.Concat(stops ? "S" : "", addresses ? "A" : "", poi ? "P" : "");
     }
 
+    /// <summary>Formats a station ID as an mgate station location.</summary>
+    /// <param name="id">The provider's location identifier.</param>
+    /// <returns>The formatted mgate station.</returns>
+    public static JsonObject FormatLocationJson(string id)
+    {
+        return Station.FormatJson(id);
+    }
+
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatLocationsRequest(string query, int results = 5, bool fuzzy = true, bool stops = true,
+        bool addresses = true, bool poi = true, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatLocationsRequestJson(query, results, fuzzy, stops, addresses, poi);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>LocMatch</c> service request.</summary>
     /// <param name="query">The search text.</param>
     /// <param name="results">The maximum number of results.</param>
@@ -154,7 +208,7 @@ public static class RequestFormatting
     /// <param name="addresses">Whether to include addresses.</param>
     /// <param name="poi">Whether to include points of interest.</param>
     /// <returns>The <c>LocMatch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatLocationsRequest(string query, int results = 5, bool fuzzy = true,
+    public static JsonObject FormatLocationsRequestJson(string query, int results = 5, bool fuzzy = true,
         bool stops = true, bool addresses = true, bool poi = true)
     {
         return new()
@@ -177,16 +231,27 @@ public static class RequestFormatting
         };
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatNearbyRequest(double latitude, double longitude, int? distanceMeters = null,
+        int results = 8, bool stops = true, bool poi = false, JsonArray? locationFilters = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatNearbyRequestJson(latitude, longitude, distanceMeters, results, stops, poi, locationFilters);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>LocGeoPos</c> service request.</summary>
     /// <param name="latitude">The latitude in decimal degrees.</param>
     /// <param name="longitude">The longitude in decimal degrees.</param>
-    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null"/> or zero for no limit.</param>
+    /// <param name="distanceMeters">The search radius in meters. Use <see langword="null" /> or zero for no limit.</param>
     /// <param name="results">The maximum number of results.</param>
     /// <param name="stops">Whether to include stations and stops.</param>
     /// <param name="poi">Whether to include points of interest.</param>
     /// <param name="locationFilters">Optional mgate location filters.</param>
     /// <returns>The <c>LocGeoPos</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatNearbyRequest(double latitude, double longitude, int? distanceMeters = null,
+    public static JsonObject FormatNearbyRequestJson(double latitude, double longitude, int? distanceMeters = null,
         int results = 8, bool stops = true, bool poi = false, JsonArray? locationFilters = null)
     {
         return new()
@@ -209,15 +274,24 @@ public static class RequestFormatting
         };
     }
 
+    /// <summary>Returns the built-in RequestFilter model for this operation.</summary>
+    public static RequestFilter FormatProductsFilter(HafasProfile profile, IReadOnlyDictionary<string, bool>? selection = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatProductsFilterJson(profile, selection);
+
+        return result.Deserialize<RequestFilter>(StructResult.Options);
+    }
+
     /// <summary>Encodes the selected provider products as an mgate <c>PROD</c> inclusion filter.</summary>
     /// <param name="profile">The provider profile.</param>
     /// <param name="selection">Overrides keyed by product ID. Entries omitted from the dictionary use the profile defaults.</param>
     /// <returns>The mgate filter object with the selected product mask.</returns>
-    public static JsonObject FormatProductsFilter(HafasProfile profile, IReadOnlyDictionary<string, bool>? selection = null)
+    public static JsonObject FormatProductsFilterJson(HafasProfile profile, IReadOnlyDictionary<string, bool>? selection = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        if (profile.Products.Count == 0)
+        if (profile.Products.Length == 0)
         {
             throw new InvalidOperationException(
                 "The profile must define at least one product before product filtering can be used.");
@@ -265,6 +339,18 @@ public static class RequestFormatting
         return new() {["type"] = "PROD", ["mode"] = "INC", ["value"] = mask.ToString(CultureInfo.InvariantCulture)};
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatRadarRequest(double north, double west, double south, double east, DateTimeOffset when,
+        double durationSeconds = 30, int frames = 3, int results = 256, TimeZoneInfo? timeZone = null,
+        JsonArray? journeyFilters = null, string? journeyId = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatRadarRequestJson(north, west, south, east, when, durationSeconds, frames, results, timeZone, journeyFilters,
+                journeyId);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>JourneyGeoPos</c> service request.</summary>
     /// <param name="north">The northern latitude in decimal degrees.</param>
     /// <param name="west">The western longitude in decimal degrees.</param>
@@ -278,7 +364,7 @@ public static class RequestFormatting
     /// <param name="journeyFilters">Optional mgate journey filters.</param>
     /// <param name="journeyId">An optional provider trip ID to restrict results to.</param>
     /// <returns>The <c>JourneyGeoPos</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatRadarRequest(double north, double west, double south, double east,
+    public static JsonObject FormatRadarRequestJson(double north, double west, double south, double east,
         DateTimeOffset when, double durationSeconds = 30, int frames = 3, int results = 256,
         TimeZoneInfo? timeZone = null, JsonArray? journeyFilters = null, string? journeyId = null)
     {
@@ -305,31 +391,53 @@ public static class RequestFormatting
         };
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatReachableFromRequest(string stationId, DateTimeOffset when,
+        int? maxDurationMinutes = null, int maxTransfers = 5, TimeZoneInfo? timeZone = null, JsonArray? journeyFilters = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatReachableFromRequestJson(stationId, when, maxDurationMinutes, maxTransfers, timeZone, journeyFilters);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatReachableFromRequest(JsonObject location, DateTimeOffset when,
+        int? maxDurationMinutes = null, int maxTransfers = 5, TimeZoneInfo? timeZone = null, JsonArray? journeyFilters = null,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatReachableFromRequestJson(location, when, maxDurationMinutes, maxTransfers, timeZone, journeyFilters);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>LocGeoReach</c> service request.</summary>
     /// <param name="stationId">The provider's station or stop ID.</param>
     /// <param name="when">The reference time for the request.</param>
-    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null"/> for no limit.</param>
+    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null" /> for no limit.</param>
     /// <param name="maxTransfers">The maximum number of transfers.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <param name="journeyFilters">Optional mgate journey filters.</param>
     /// <returns>The <c>LocGeoReach</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatReachableFromRequest(string stationId, DateTimeOffset when,
+    public static JsonObject FormatReachableFromRequestJson(string stationId, DateTimeOffset when,
         int? maxDurationMinutes = null, int maxTransfers = 5, TimeZoneInfo? timeZone = null,
         JsonArray? journeyFilters = null)
     {
-        return FormatReachableFromRequest(Station.Format(stationId), when, maxDurationMinutes, maxTransfers, timeZone,
+        return FormatReachableFromRequestJson(Station.FormatJson(stationId), when, maxDurationMinutes, maxTransfers, timeZone,
             journeyFilters);
     }
 
     /// <summary>Builds a <c>LocGeoReach</c> service request.</summary>
     /// <param name="location">The starting location in mgate format.</param>
     /// <param name="when">The reference time for the request.</param>
-    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null"/> for no limit.</param>
+    /// <param name="maxDurationMinutes">The maximum journey duration in minutes, or <see langword="null" /> for no limit.</param>
     /// <param name="maxTransfers">The maximum number of transfers.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <param name="journeyFilters">Optional mgate journey filters.</param>
     /// <returns>The <c>LocGeoReach</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatReachableFromRequest(JsonObject location, DateTimeOffset when,
+    public static JsonObject FormatReachableFromRequestJson(JsonObject location, DateTimeOffset when,
         int? maxDurationMinutes = null, int maxTransfers = 5, TimeZoneInfo? timeZone = null,
         JsonArray? journeyFilters = null)
     {
@@ -349,6 +457,15 @@ public static class RequestFormatting
         };
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatRefreshJourneyRequest(string contextToken, bool stopovers = false, bool polylines = false,
+        bool tickets = false, bool useOutReconList = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatRefreshJourneyRequestJson(contextToken, stopovers, polylines, tickets, useOutReconList);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>Reconstruction</c> service request.</summary>
     /// <param name="contextToken">The reconstruction token of the journey.</param>
     /// <param name="stopovers">Whether to include intermediate stops.</param>
@@ -356,7 +473,7 @@ public static class RequestFormatting
     /// <param name="tickets">Whether to request fares and ticket offers.</param>
     /// <param name="useOutReconList">Whether to send the refresh token in <c>outReconL</c> instead of <c>ctxRecon</c>.</param>
     /// <returns>The <c>Reconstruction</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatRefreshJourneyRequest(string contextToken, bool stopovers = false,
+    public static JsonObject FormatRefreshJourneyRequestJson(string contextToken, bool stopovers = false,
         bool polylines = false, bool tickets = false, bool useOutReconList = false)
     {
         JsonObject request = new()
@@ -376,6 +493,17 @@ public static class RequestFormatting
         return new() {["meth"] = "Reconstruction", ["req"] = request};
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatRemarksRequest(DateTimeOffset? from = null, DateTimeOffset? to = null, int? results = 100,
+        bool polylines = false, TimeZoneInfo? timeZone = null, JsonArray? productFilters = null, bool supportsPolylines = true,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatRemarksRequestJson(from, to, results, polylines, timeZone, productFilters, supportsPolylines);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>HimSearch</c> service request.</summary>
     /// <param name="from">The optional start of the search window.</param>
     /// <param name="to">The optional end of the search window.</param>
@@ -385,7 +513,7 @@ public static class RequestFormatting
     /// <param name="productFilters">Optional mgate product filters.</param>
     /// <param name="supportsPolylines">Whether to include the provider's <c>getPolyline</c> flag.</param>
     /// <returns>The <c>HimSearch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatRemarksRequest(DateTimeOffset? from = null, DateTimeOffset? to = null,
+    public static JsonObject FormatRemarksRequestJson(DateTimeOffset? from = null, DateTimeOffset? to = null,
         int? results = 100, bool polylines = false, TimeZoneInfo? timeZone = null,
         JsonArray? productFilters = null, bool supportsPolylines = true)
     {
@@ -416,6 +544,19 @@ public static class RequestFormatting
         return new() {["meth"] = "HimSearch", ["req"] = request};
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatStationBoardRequest(string stationId, string type, DateTimeOffset when,
+        int durationMinutes = 10, int? results = null, JsonArray? lineFilters = null, TimeZoneInfo? timeZone = null,
+        string? lineId = null, string? directionId = null, bool includeRelatedStations = true, bool supportsPasslist = false,
+        bool supportsEquivalentStops = false, bool stopovers = false, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatStationBoardRequestJson(stationId, type, when, durationMinutes, results, lineFilters, timeZone, lineId,
+                directionId, includeRelatedStations, supportsPasslist, supportsEquivalentStops, stopovers);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>StationBoard</c> service request.</summary>
     /// <param name="stationId">The provider's station or stop ID.</param>
     /// <param name="type">The station board type, such as <c>DEP</c> or <c>ARR</c>.</param>
@@ -431,7 +572,7 @@ public static class RequestFormatting
     /// <param name="supportsEquivalentStops">Whether to include the provider's <c>stbFltrEquiv</c> flag.</param>
     /// <param name="stopovers">Whether to include intermediate stops.</param>
     /// <returns>The <c>StationBoard</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatStationBoardRequest(string stationId, string type, DateTimeOffset when,
+    public static JsonObject FormatStationBoardRequestJson(string stationId, string type, DateTimeOffset when,
         int durationMinutes = 10, int? results = null, JsonArray? lineFilters = null, TimeZoneInfo? timeZone = null,
         string? lineId = null, string? directionId = null, bool includeRelatedStations = true,
         bool supportsPasslist = false, bool supportsEquivalentStops = false, bool stopovers = false)
@@ -441,7 +582,7 @@ public static class RequestFormatting
             ["type"] = type,
             ["date"] = FormatDate(when, timeZone),
             ["time"] = FormatTime(when, timeZone),
-            ["stbLoc"] = Station.Format(stationId),
+            ["stbLoc"] = Station.FormatJson(stationId),
             ["jnyFltrL"] = lineFilters?.DeepClone() ?? new JsonArray(),
             ["dur"] = durationMinutes
         };
@@ -453,7 +594,7 @@ public static class RequestFormatting
 
         if (!string.IsNullOrWhiteSpace(directionId))
         {
-            request["dirLoc"] = Station.Format(directionId);
+            request["dirLoc"] = Station.FormatJson(directionId);
         }
 
         if (!string.IsNullOrWhiteSpace(lineId))
@@ -476,12 +617,20 @@ public static class RequestFormatting
         return new() {["meth"] = "StationBoard", ["req"] = request};
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatStopRequest(string stopId, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatStopRequestJson(stopId);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>LocDetails</c> service request.</summary>
     /// <param name="stopId">The provider's station or stop ID.</param>
     /// <returns>The <c>LocDetails</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatStopRequest(string stopId)
+    public static JsonObject FormatStopRequestJson(string stopId)
     {
-        return new() {["meth"] = "LocDetails", ["req"] = new JsonObject {["locL"] = new JsonArray(Station.Format(stopId))}};
+        return new() {["meth"] = "LocDetails", ["req"] = new JsonObject {["locL"] = new JsonArray(Station.FormatJson(stopId))}};
     }
 
     /// <summary>Formats the local time as <c>HHmmss</c>.</summary>
@@ -493,11 +642,20 @@ public static class RequestFormatting
         return TimeZoneInfo.ConvertTime(value, timeZone ?? TimeZoneInfo.Utc).ToString("HHmmss", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatTripRequest(string journeyId, bool polyline = false,
+        ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = FormatTripRequestJson(journeyId, polyline);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
     /// <summary>Builds a <c>JourneyDetails</c> service request.</summary>
     /// <param name="journeyId">The provider's trip ID.</param>
     /// <param name="polyline">Whether to include route geometry.</param>
     /// <returns>The <c>JourneyDetails</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatTripRequest(string journeyId, bool polyline = false)
+    public static JsonObject FormatTripRequestJson(string journeyId, bool polyline = false)
     {
         return new()
         {
@@ -505,6 +663,36 @@ public static class RequestFormatting
             ["meth"] = "JourneyDetails",
             ["req"] = new JsonObject {["jid"] = journeyId, ["getPolyline"] = polyline}
         };
+    }
+
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatTripSearchRequest(string fromId, string toId, DateTimeOffset when, bool arriveBy = false,
+        int transfers = -1, int transferTimeMinutes = 0, int? results = null, string? contextToken = null,
+        bool stopovers = false, bool polylines = false, JsonArray? journeyFilters = null, bool supportsOutFrwd = true,
+        string? walkingSpeed = null, string? viaStationId = null, bool startWithWalking = true, bool tickets = false,
+        TimeZoneInfo? timeZone = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatTripSearchRequestJson(fromId, toId, when, arriveBy, transfers, transferTimeMinutes, results, contextToken,
+                stopovers, polylines, journeyFilters, supportsOutFrwd, walkingSpeed, viaStationId, startWithWalking, tickets,
+                timeZone);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
+    }
+
+    /// <summary>Returns the built-in ServiceRequest model for this operation.</summary>
+    public static ServiceRequest FormatTripSearchRequest(JsonObject fromLocation, JsonObject toLocation, DateTimeOffset when,
+        bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null, string? contextToken = null,
+        bool stopovers = false, bool polylines = false, JsonArray? journeyFilters = null, bool supportsOutFrwd = true,
+        string? walkingSpeed = null, JsonObject? viaLocation = null, bool startWithWalking = true, bool tickets = false,
+        TimeZoneInfo? timeZone = null, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result =
+            FormatTripSearchRequestJson(fromLocation, toLocation, when, arriveBy, transfers, transferTimeMinutes, results,
+                contextToken, stopovers, polylines, journeyFilters, supportsOutFrwd, walkingSpeed, viaLocation, startWithWalking,
+                tickets, timeZone);
+
+        return result.Deserialize<ServiceRequest>(StructResult.Options);
     }
 
     /// <summary>Builds a <c>TripSearch</c> service request.</summary>
@@ -526,16 +714,16 @@ public static class RequestFormatting
     /// <param name="tickets">Whether to request fares and ticket offers.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <returns>The <c>TripSearch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatTripSearchRequest(string fromId, string toId, DateTimeOffset when,
+    public static JsonObject FormatTripSearchRequestJson(string fromId, string toId, DateTimeOffset when,
         bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
         string? contextToken = null, bool stopovers = false, bool polylines = false, JsonArray? journeyFilters = null,
         bool supportsOutFrwd = true, string? walkingSpeed = null, string? viaStationId = null,
         bool startWithWalking = true, bool tickets = false, TimeZoneInfo? timeZone = null)
     {
-        return FormatTripSearchRequest(Station.Format(fromId), Station.Format(toId), when, arriveBy, transfers,
+        return FormatTripSearchRequestJson(Station.FormatJson(fromId), Station.FormatJson(toId), when, arriveBy, transfers,
             transferTimeMinutes, results, contextToken, stopovers, polylines, journeyFilters, supportsOutFrwd,
             walkingSpeed,
-            string.IsNullOrWhiteSpace(viaStationId) ? null : new JsonObject {["loc"] = Station.Format(viaStationId)},
+            string.IsNullOrWhiteSpace(viaStationId) ? null : new JsonObject {["loc"] = Station.FormatJson(viaStationId)},
             startWithWalking, tickets, timeZone);
     }
 
@@ -558,7 +746,7 @@ public static class RequestFormatting
     /// <param name="tickets">Whether to request fares and ticket offers.</param>
     /// <param name="timeZone">The time zone to use, or UTC if omitted.</param>
     /// <returns>The <c>TripSearch</c> service object for <c>svcReqL</c>.</returns>
-    public static JsonObject FormatTripSearchRequest(JsonObject fromLocation, JsonObject toLocation, DateTimeOffset when,
+    public static JsonObject FormatTripSearchRequestJson(JsonObject fromLocation, JsonObject toLocation, DateTimeOffset when,
         bool arriveBy = false, int transfers = -1, int transferTimeMinutes = 0, int? results = null,
         string? contextToken = null, bool stopovers = false, bool polylines = false, JsonArray? journeyFilters = null,
         bool supportsOutFrwd = true, string? walkingSpeed = null, JsonObject? viaLocation = null,

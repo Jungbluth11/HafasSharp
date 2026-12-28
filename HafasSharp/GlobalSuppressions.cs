@@ -12,4 +12,6 @@ using System.Diagnostics.CodeAnalysis;
 [assembly:
     SuppressMessage("Naming", "VSSpell001:Spell Check", Justification = "<Ausstehend>", Scope = "type",
         Target = "~T:HafasSharp.HafasClient")]
-[assembly: SuppressMessage("Naming", "VSSpell001:Spell Check", Justification = "<Ausstehend>", Scope = "type", Target = "~T:HafasSharp.HafasProduct")]
+[assembly:
+    SuppressMessage("Naming", "VSSpell001:Spell Check", Justification = "<Ausstehend>", Scope = "type",
+        Target = "~T:HafasSharp.HafasProduct")]

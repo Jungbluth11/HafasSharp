@@ -68,7 +68,7 @@ internal static class ArrivalOrDeparture
 
             foreach (JsonObject stopover in stopList.OfType<JsonObject>())
             {
-                JsonObject parsed = Stopover.Parse(stopover, Text(raw["date"])!, timeZone, locations, includeRemarks);
+                JsonObject parsed = Stopover.ParseJson(stopover, Text(raw["date"])!, timeZone, locations, includeRemarks);
 
                 if (parsed["passBy"]?.ToString() != "true")
                 {
@@ -102,7 +102,7 @@ internal static class ArrivalOrDeparture
         JsonArray result = new();
 
         foreach (JsonArray? reference in new[] {item["remarkRefs"] as JsonArray, stop["remarkRefs"] as JsonArray})
-        foreach (JsonNode? remark in FindRemarks.Parsed(reference))
+        foreach (JsonNode? remark in FindRemarks.ParsedJson(reference))
         {
             result.Add(remark?.DeepClone());
         }

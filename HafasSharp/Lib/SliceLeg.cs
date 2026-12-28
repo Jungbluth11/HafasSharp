@@ -1,10 +1,20 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using HafasSharp.Models;
 
 namespace HafasSharp.Lib;
 
 /// <summary>Extracts a section of a parsed journey leg.</summary>
 public static class SliceLeg
 {
+    /// <summary>Returns the built-in Leg model for this operation.</summary>
+    public static Leg Parse(JsonObject leg, JsonObject from, JsonObject to, ResultFormat format = ResultFormat.Struct)
+    {
+        JsonObject result = ParseJson(leg, from, to);
+
+        return result.Deserialize<Leg>(StructResult.Options);
+    }
+
     /// <summary>Copies a leg between two stopovers, including both endpoints.</summary>
     /// <param name="leg">The parsed leg containing a <c>stopovers</c> array.</param>
     /// <param name="from">The first stop to keep.</param>
@@ -12,7 +22,7 @@ public static class SliceLeg
     /// <returns>A copy of the leg with the selected stopovers and updated boundary fields.</returns>
     /// <exception cref="InvalidOperationException">The leg has no stopover array.</exception>
     /// <exception cref="ArgumentException">Either stop is absent or the destination precedes the origin.</exception>
-    public static JsonObject Parse(JsonObject leg, JsonObject from, JsonObject to)
+    public static JsonObject ParseJson(JsonObject leg, JsonObject from, JsonObject to)
     {
         ArgumentNullException.ThrowIfNull(leg);
         ArgumentNullException.ThrowIfNull(from);
